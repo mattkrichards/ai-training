@@ -56,14 +56,32 @@
     background: repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 14px, transparent 14px 30px);
     transform: skewX(-12deg); pointer-events: none;
   }
-  .hero-in { max-width: 1120px; margin: 0 auto; padding: 44px 24px 92px; position: relative; z-index: 1; }
+  .hero-in { max-width: 1120px; margin: 0 auto; padding: 44px 24px 0; position: relative; z-index: 1; }
   .eyebrow { font: 700 12px var(--head); letter-spacing: .14em; text-transform: uppercase; color: #e7a49e; margin: 0 0 10px; }
   .hero h1 { font: 800 clamp(30px, 4.4vw, 44px)/1.1 var(--head); margin: 0; letter-spacing: -.01em; }
   .hero p { margin: 12px 0 0; max-width: 700px; color: #c9ccd1; font-size: 17px; }
 
   /* Tiles */
   main { flex: 1; }
-  .wrap { max-width: 1120px; margin: -60px auto 0; padding: 0 24px 56px; position: relative; z-index: 2; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 24px 56px; }
+
+  /* Tabs sit on the bottom edge of the dark band; the selected tab opens into the page */
+  .tabs { display: flex; gap: 6px; margin-top: 30px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; border: 0; cursor: pointer; white-space: nowrap;
+    font: 700 15px var(--head); letter-spacing: .01em;
+    color: #c9ccd1; background: rgba(255,255,255,.07);
+    padding: 13px 22px 14px; border-radius: 10px 10px 0 0;
+    display: inline-flex; align-items: center; gap: 10px;
+    border-top: 3px solid transparent; transition: background .15s, color .15s;
+  }
+  .tab:hover { background: rgba(255,255,255,.14); color: #fff; }
+  .tab[aria-selected="true"] { background: var(--bg); color: var(--ink); border-top-color: var(--red); }
+  .tab:focus-visible { outline: 3px solid #e79a93; outline-offset: -3px; }
+  .count { font: 700 11px var(--font); min-width: 20px; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,.14); color: inherit; text-align: center; }
+  .tab[aria-selected="true"] .count { background: var(--red); color: #fff; }
+  .panel-blurb { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
   .tile {
     position: relative; display: flex; flex-direction: column;
@@ -84,7 +102,6 @@
     background: var(--tint, var(--red-tint)); color: var(--accent, var(--red));
   }
   .ic svg { width: 26px; height: 26px; }
-  .cat { font: 700 11px var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
   .tile h2 { font: 700 20px/1.2 var(--head); color: var(--ink); margin: 0; }
   /* The whole tile is clickable through the title link */
   .tile h2 a { text-decoration: none; }
@@ -93,16 +110,13 @@
   .tile h2 a:focus-visible::after { outline: 3px solid #e79a93; outline-offset: -3px; }
   .desc { margin: 0; color: var(--text); font-size: 15px; }
   .tile-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 22px 14px; border-top: 1px solid var(--line); background: #fafafa;
   }
-  .links { display: flex; flex-wrap: wrap; gap: 6px 14px; position: relative; z-index: 2; }
-  .links a { font-size: 13px; font-weight: 600; color: var(--slate); text-decoration: none; }
-  .links a:hover { color: var(--red); text-decoration: underline; }
   .go { font: 700 13px var(--head); color: var(--accent, var(--red)); display: inline-flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; }
   .go svg { width: 16px; height: 16px; transition: transform .18s ease; }
   .tile:hover .go svg { transform: translateX(3px); }
-  .path { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+  .path { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* RX tiles use the Richards Xpress livery */
   .tile.rx { --accent: #ab2c24; --tint: #1b1c1e; }
@@ -114,12 +128,13 @@
 
   @media (max-width: 560px) {
     .top .tag { display: none; }
-    .hero-in { padding: 32px 20px 84px; }
-    .wrap { padding: 0 16px 40px; }
+    .hero-in { padding: 32px 16px 0; }
+    .tab { padding: 11px 16px 12px; font-size: 14px; }
+    .wrap { padding: 20px 16px 40px; }
     .grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tile, .go svg { transition: none; }
+    .tile, .go svg, .tab { transition: none; }
     .tile:hover, .tile:focus-within { transform: none; }
   }
 </style>
@@ -137,13 +152,14 @@
   <div class="hero-in">
     <p class="eyebrow">hub.richardssupply.com</p>
     <h1>Richards Supply Hub</h1>
-    <p>Start here for the company's training sites and team tools. Pick a tile to open it.</p>
+    <p>Start here for the company's training sites and team tools. Pick a tab, then a tile.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Hub sections"></div>
   </div>
 </section>
 
 <main>
   <div class="wrap">
-    <div class="grid" id="tiles" aria-label="Sites on the hub"></div>
+    <div id="panels"></div>
   </div>
 </main>
 
@@ -156,61 +172,64 @@
 
 <script>
 /*
-  ===== HUB TILES =====
-  To add a site: copy one block below and change the fields.
+  ===== HUB TABS AND TILES =====
+  Each tab has an id, a label, a short blurb, and its tiles.
+  To add a site: copy one tile block inside the right tab and change the fields.
+  To add a tab: copy a whole tab block.
     title    tile heading
-    category small label above the heading
     href     where the tile goes (a folder on this site like "/new-site/", or a full https:// link)
     desc     one or two sentences
-    icon     one of: graduation, calendar, play, gauge, link  (or "rx" for the Richards Xpress icon)
+    icon     one of: graduation, book, swap, pencil, calendar, timer, play, gauge, link  (or "rx" for the Richards Xpress icon)
     rx       true = use the Richards Xpress (black/red) look
-    links    optional quick links shown at the bottom of the tile
-  Tiles appear in the order listed.
+  Tabs and tiles appear in the order listed. Link to a tab with ?tab=<id>, e.g. /?tab=rx
 */
-var TILES = [
+var TABS = [
   {
-    title: "AI Training",
-    category: "Training",
-    href: "/ai/",
-    desc: "Required AI courses for every employee, with your progress, how to use AI safely, and which data is OK to use.",
-    icon: "graduation",
-    links: [
-      { label: "Quick reference", href: "/ai/reference.html" },
-      { label: "Move to a company account", href: "/ai/migration.html" },
-      { label: "Training Creator", href: "/ai/admin.html" }
+    id: "ai",
+    label: "AI",
+    blurb: "Required AI training and the references that go with it.",
+    tiles: [
+      { title: "AI Training", href: "/ai/", icon: "graduation",
+        desc: "Required AI courses for every employee, with your progress, how to use AI safely, and which data is OK to use." },
+      { title: "Quick Reference", href: "/ai/reference.html", icon: "book",
+        desc: "One-page summary of the AI rules: approved tools, what data is OK, and who to ask. Prints cleanly." },
+      { title: "Move to a Company Account", href: "/ai/migration.html", icon: "swap",
+        desc: "How to move your work from a personal AI account into your Richards Supply company account." },
+      { title: "Training Creator", href: "/ai/admin.html", icon: "pencil",
+        desc: "Admin: create and edit AI courses, lessons, quizzes and images." }
     ]
   },
   {
-    title: "MeetingRunner",
-    category: "Team tools",
-    href: "/meeting-runner/",
-    desc: "Run L10 and team meetings: timed agendas, issues, to-dos, rocks and scorecard, with past meetings saved. Sign in with your Microsoft 365 account.",
-    icon: "calendar",
-    links: [
-      { label: "Meeting timer", href: "/meeting-runner/Timer/" }
+    id: "rx",
+    label: "RX",
+    blurb: "Richards Xpress managed-inventory training and sales tools.",
+    tiles: [
+      { title: "RX Training Library", href: "/rx/", icon: "play", rx: true,
+        desc: "Searchable video training for the RX Scan and RX Builder inventory agreement tools, with watched checkmarks by course." },
+      { title: "RX Performance Diagnostic", href: "/rx-fit/", icon: "rx", rx: true,
+        desc: "A five-minute self-guided assessment for reps or customers that scores inventory performance and recommends an RX service tier." }
     ]
   },
   {
-    title: "RX Training Library",
-    category: "Richards Xpress",
-    href: "/rx/",
-    desc: "Searchable video training for the RX Scan and RX Builder inventory agreement tools, with watched checkmarks by course.",
-    icon: "play",
-    rx: true
-  },
-  {
-    title: "RX Performance Diagnostic",
-    category: "Richards Xpress",
-    href: "/rx-fit/",
-    desc: "A five-minute self-guided assessment for reps or customers that scores inventory performance and recommends an RX service tier.",
-    icon: "rx",
-    rx: true
+    id: "team",
+    label: "Team Tools",
+    blurb: "Tools for running the business week to week.",
+    tiles: [
+      { title: "MeetingRunner", href: "/meeting-runner/", icon: "calendar",
+        desc: "Run L10 and team meetings: timed agendas, issues, to-dos, rocks and scorecard, with past meetings saved. Sign in with Microsoft 365." },
+      { title: "Meeting Timer", href: "/meeting-runner/Timer/", icon: "timer",
+        desc: "The MeetingRunner segment timer on its own, for putting up on a screen during the meeting." }
+    ]
   }
 ];
 
 var ICONS = {
   graduation: '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.2V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.8"/><path d="M21 9v5"/>',
+  book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  swap: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  pencil: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
+  timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M9.5 3h5M18.5 7l1.5-1.5"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
   gauge: '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
@@ -222,42 +241,84 @@ function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-
 function iconHtml(name) {
   if (name === "rx") return '<img src="/rx-fit/brand/rx-icon.png" alt="">';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.link) + '</svg>';
 }
-
-document.getElementById("tiles").innerHTML = TILES.map(function (t) {
+function tileHtml(t) {
   var external = /^https?:\/\//i.test(t.href);
   var target = external ? ' target="_blank" rel="noopener"' : "";
-  var links = (t.links || []).map(function (l) {
-    return '<a href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
-  }).join("");
+  var shown = external ? t.href.replace(/^https?:\/\//, "") : "hub.richardssupply.com" + t.href;
   return '' +
     '<article class="tile' + (t.rx ? ' rx' : '') + '">' +
       '<div class="tile-body">' +
         '<div class="tile-head">' +
           '<div class="ic">' + iconHtml(t.icon) + '</div>' +
-          '<div><p class="cat">' + esc(t.category) + '</p>' +
-          '<h2><a href="' + esc(t.href) + '"' + target + '>' + esc(t.title) + '</a></h2></div>' +
+          '<h2><a href="' + esc(t.href) + '"' + target + '>' + esc(t.title) + '</a></h2>' +
         '</div>' +
         '<p class="desc">' + esc(t.desc) + '</p>' +
       '</div>' +
       '<div class="tile-foot">' +
-        (links ? '<nav class="links" aria-label="' + esc(t.title) + ' quick links">' + links + '</nav>' : '<span class="path">' + esc(external ? t.href.replace(/^https?:\/\//, "") : "hub.richardssupply.com" + t.href) + '</span>') +
+        '<span class="path">' + esc(shown) + '</span>' +
         '<span class="go" aria-hidden="true">Open ' + ARROW + '</span>' +
       '</div>' +
     '</article>';
+}
+
+var tablist = document.getElementById("tabs");
+tablist.innerHTML = TABS.map(function (tab) {
+  return '<button type="button" role="tab" class="tab" id="tab-' + esc(tab.id) + '" aria-controls="panel-' + esc(tab.id) + '" aria-selected="false" tabindex="-1">' +
+    esc(tab.label) + '<span class="count">' + tab.tiles.length + '</span></button>';
 }).join("");
+document.getElementById("panels").innerHTML = TABS.map(function (tab) {
+  return '<section role="tabpanel" class="panel" id="panel-' + esc(tab.id) + '" aria-labelledby="tab-' + esc(tab.id) + '" hidden>' +
+    '<p class="panel-blurb">' + esc(tab.blurb) + '</p>' +
+    '<div class="grid">' + tab.tiles.map(tileHtml).join("") + '</div></section>';
+}).join("");
+
+function select(id, focus) {
+  var found = TABS.some(function (t) { return t.id === id; });
+  if (!found) id = TABS[0].id;
+  TABS.forEach(function (t) {
+    var on = t.id === id;
+    var b = document.getElementById("tab-" + t.id);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+    document.getElementById("panel-" + t.id).hidden = !on;
+    if (on && focus) b.focus();
+  });
+  try { localStorage.setItem("hubTab", id); } catch (e) {}
+  if (history.replaceState) {
+    var u = new URL(location.href); u.searchParams.set("tab", id);
+    history.replaceState(null, "", u.pathname + u.search);
+  }
+}
+tablist.addEventListener("click", function (e) {
+  var b = e.target.closest(".tab"); if (b) select(b.id.slice(4));
+});
+tablist.addEventListener("keydown", function (e) {
+  var ids = TABS.map(function (t) { return t.id; });
+  var cur = ids.indexOf(document.activeElement.id.slice(4));
+  if (cur < 0) return;
+  var next = null;
+  if (e.key === "ArrowRight") next = (cur + 1) % ids.length;
+  else if (e.key === "ArrowLeft") next = (cur - 1 + ids.length) % ids.length;
+  else if (e.key === "Home") next = 0;
+  else if (e.key === "End") next = ids.length - 1;
+  if (next !== null) { e.preventDefault(); select(ids[next], true); }
+});
+
+var start = new URLSearchParams(location.search).get("tab");
+if (!start) { try { start = localStorage.getItem("hubTab"); } catch (e) {} }
+select(start || TABS[0].id);
 </script>
 <noscript>
   <div style="max-width:1120px;margin:0 auto;padding:0 24px 40px">
     <ul>
       <li><a href="/ai/">AI Training</a></li>
-      <li><a href="/meeting-runner/">MeetingRunner</a></li>
       <li><a href="/rx/">RX Training Library</a></li>
       <li><a href="/rx-fit/">RX Performance Diagnostic</a></li>
+      <li><a href="/meeting-runner/">MeetingRunner</a></li>
     </ul>
   </div>
 </noscript>
