@@ -5,7 +5,7 @@
 Live at **https://hub.richardssupply.com/**. The root `index.html` is a start page with tabs (AI, RX, Team Tools) and a tile for each site under its tab.
 
 - **Tabs**: AI, RX and Team Tools, each with its own tiles. Link straight to a tab with `?tab=ai`, `?tab=rx` or `?tab=team`; the page also remembers the last tab opened in that browser.
-- **Add or change a tile**: edit the `TABS` list near the bottom of `index.html` on GitHub. Copy a tile block inside the right tab and set `title`, `href`, `desc`, `icon` (`graduation`, `book`, `swap`, `pencil`, `calendar`, `timer`, `play`, `gauge`, `link`, or `rx`) and optional `rx: true` for the Richards Xpress look. Copy a whole tab block to add a tab.
+- **Add or change a tile**: edit the `TABS` list near the bottom of `index.html` on GitHub. Copy a tile block inside the right tab and set `title`, `href`, `desc`, `icon` (`graduation`, `book`, `swap`, `pencil`, `calendar`, `play`, `gauge`, `link`, or `rx`) and optional `rx: true` for the Richards Xpress look. Copy a whole tab block to add a tab.
 - Old links of the form `hub.richardssupply.com/#…` still forward to the AI Training site.
 - Uses the RS logo from `brand/richards-supply/` and the RS red (#AB2C24).
 
