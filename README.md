@@ -2,9 +2,10 @@
 
 ## Hub landing page (`/`)
 
-Live at **https://hub.richardssupply.com/**. The root `index.html` is a start page with one tile per site on the hub (AI Training, MeetingRunner, RX Training Library, RX Performance Diagnostic).
+Live at **https://hub.richardssupply.com/**. The root `index.html` is a start page with tabs (AI, RX, Team Tools) and a tile for each site under its tab.
 
-- **Add or change a tile**: edit the `TILES` list near the bottom of `index.html` on GitHub. Each tile has `title`, `category`, `href`, `desc`, `icon` (`graduation`, `calendar`, `play`, `gauge`, `link`, or `rx`), optional `rx: true` for the Richards Xpress look, and optional `links` (quick links at the bottom of the tile). Tiles show in list order.
+- **Tabs**: AI, RX and Team Tools, each with its own tiles. Link straight to a tab with `?tab=ai`, `?tab=rx` or `?tab=team`; the page also remembers the last tab opened in that browser.
+- **Add or change a tile**: edit the `TABS` list near the bottom of `index.html` on GitHub. Copy a tile block inside the right tab and set `title`, `href`, `desc`, `icon` (`graduation`, `book`, `swap`, `pencil`, `calendar`, `timer`, `play`, `gauge`, `link`, or `rx`) and optional `rx: true` for the Richards Xpress look. Copy a whole tab block to add a tab.
 - Old links of the form `hub.richardssupply.com/#…` still forward to the AI Training site.
 - Uses the RS logo from `brand/richards-supply/` and the RS red (#AB2C24).
 
