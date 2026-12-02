@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import TeamSelect from "./TeamSelect";
 import { api as base44 } from "@/api/m365";
-import { Plus, Trash2, ChevronDown, ChevronUp, X, CheckCircle2, Pencil, Wand2 } from "lucide-react";
+import { Plus, Trash2, ChevronDown, ChevronUp, X, CheckCircle2, Pencil, Wand2, RotateCcw } from "lucide-react";
 import QuickImport from "./QuickImport";
 
 const genId = () => Math.random().toString(36).slice(2, 9);
@@ -10,7 +10,7 @@ const emptyForm = () => ({
   title: "", owner: "", start_date: "", due_date: "", on_track: true,
 });
 
-// Rocks with done:true are treated as completed (soft-hidden like deleted)
+// Rock status: done:true = Complete, deleted:true = Inactive, neither = Active.
 
 const emptyMilestone = () => ({ title: "", description: "", due_date: "" });
 
@@ -242,6 +242,7 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
               </button>
               <button
                 onClick={() => onDelete(rock.id)}
+                title="Move to Inactive"
                 className="p-1 text-neutral-300 hover:text-red-400 hover:bg-red-50 rounded-lg transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -328,24 +329,88 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
   );
 }
 
-export default function RockTracker({ agenda, onClose }) {
-  // Latest saved copy of the agenda, so each save builds on the previous one
-  const latest = useRef(agenda);
-  const [rocks, setRocks] = useState(
-    (latest.current.rocks || []).filter((r) => !r.deleted && !r.done)
+export const rockStatus = (r) => (r.deleted ? "inactive" : r.done ? "complete" : "active");
+
+const STATUS_TABS = [
+  { id: "active", label: "Active" },
+  { id: "complete", label: "Complete" },
+  { id: "inactive", label: "Inactive" },
+];
+
+// A completed or inactive rock, shown on its subtab with Restore (and, for inactive, Delete forever).
+function ClosedRockCard({ rock, onRestore, onDeleteForever }) {
+  const [confirming, setConfirming] = useState(false);
+  const milestones = rock.milestones || [];
+  const doneCount = milestones.filter((m) => m.done).length;
+  const when = rock.done ? rock.completed_at : rock.inactive_at;
+  return (
+    <div className="bg-neutral-50 rounded-2xl border border-neutral-100 p-3 flex items-start gap-2">
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm font-semibold leading-snug ${rock.done ? "text-neutral-700" : "text-neutral-400"}`}>
+          {rock.done && <CheckCircle2 className="inline w-3.5 h-3.5 text-emerald-500 mr-1 -mt-0.5" />}
+          {rock.title}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1">
+          {rock.owner && <span className="text-xs text-neutral-400">{rock.owner}</span>}
+          {rock.due_date && <span className="text-xs text-neutral-300">Due {rock.due_date}</span>}
+          {milestones.length > 0 && <span className="text-xs text-neutral-400">{doneCount}/{milestones.length} milestones</span>}
+          {when && (
+            <span className="text-xs text-neutral-400">
+              {rock.done ? "Completed" : "Made inactive"} {shortDate(when.slice(0, 10))}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <button onClick={() => onRestore(rock.id)} title="Move back to Active"
+          className="flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 rounded-lg transition-colors">
+          <RotateCcw className="w-3 h-3" /> Restore
+        </button>
+        {onDeleteForever && (confirming ? (
+          <>
+            <button onClick={() => onDeleteForever(rock.id)}
+              className="px-2 py-1 text-[10px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors">
+              Delete forever
+            </button>
+            <button onClick={() => setConfirming(false)}
+              className="px-1.5 py-1 text-[10px] text-neutral-400 hover:text-neutral-700">Cancel</button>
+          </>
+        ) : (
+          <button onClick={() => setConfirming(true)} title="Delete permanently"
+            className="p-1 text-neutral-300 hover:text-red-400 hover:bg-red-50 rounded-lg transition-colors">
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        ))}
+      </div>
+    </div>
   );
+}
+
+export default function RockTracker({ agenda, onClose }) {
+  // All rocks (active, complete and inactive); each save writes the whole list.
+  const [allRocks, setAllRocks] = useState(agenda.rocks || []);
+  const [tab, setTab] = useState("active");
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [form, setForm] = useState(emptyForm());
 
+  const rocks = allRocks.filter((r) => rockStatus(r) === "active");
+  const shown = allRocks.filter((r) => rockStatus(r) === tab);
+  const counts = {
+    active: rocks.length,
+    complete: allRocks.filter((r) => rockStatus(r) === "complete").length,
+    inactive: allRocks.filter((r) => rockStatus(r) === "inactive").length,
+  };
+
   const persist = async (updated) => {
+    setAllRocks(updated);
     setSaving(true);
-    const deleted = (latest.current.rocks || []).filter((r) => r.deleted);
-    latest.current = await base44.entities.Agenda.update(agenda.id, {
-      rocks: [...deleted, ...updated],
-    });
-    setSaving(false);
+    try {
+      await base44.entities.Agenda.update(agenda.id, { rocks: updated });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAdd = async () => {
@@ -358,13 +423,12 @@ export default function RockTracker({ agenda, onClose }) {
       due_date: form.due_date,
       on_track: form.on_track,
       deleted: false,
+      done: false,
       milestones: [],
     };
-    const updated = [...rocks, newRock];
-    setRocks(updated);
     setForm(emptyForm());
     setShowForm(false);
-    await persist(updated);
+    await persist([...allRocks, newRock]);
   };
 
   const handleImport = async (found) => {
@@ -376,43 +440,21 @@ export default function RockTracker({ agenda, onClose }) {
       due_date: x.due_date || "",
       on_track: true,
       deleted: false,
+      done: false,
       milestones: (x.milestones || []).map((m) => ({ id: genId(), title: m.title, description: m.description || "", due_date: m.due_date || "", done: false })),
     }));
-    const updated = [...rocks, ...added];
-    setRocks(updated);
-    await persist(updated);
+    setTab("active");
+    await persist([...allRocks, ...added]);
   };
 
-  const handleDelete = async (id) => {
-    const target = rocks.find((r) => r.id === id);
-    const updated = rocks.filter((r) => r.id !== id);
-    setRocks(updated);
-    setSaving(true);
-    const existing = latest.current.rocks || [];
-    const others = existing.filter((r) => r.id !== id && r.deleted);
-    latest.current = await base44.entities.Agenda.update(agenda.id, {
-      rocks: [...others, { ...target, deleted: true }, ...updated],
-    });
-    setSaving(false);
-  };
+  const patch = (id, changes) => persist(allRocks.map((r) => (r.id === id ? { ...r, ...changes } : r)));
 
-  const handleUpdate = async (updatedRock) => {
-    const updated = rocks.map((r) => r.id === updatedRock.id ? updatedRock : r);
-    setRocks(updated);
-    await persist(updated);
-  };
-
-  const handleComplete = async (id) => {
-    const target = rocks.find((r) => r.id === id);
-    const updated = rocks.filter((r) => r.id !== id);
-    setRocks(updated);
-    setSaving(true);
-    const existing = (latest.current.rocks || []).filter((r) => r.id !== id);
-    latest.current = await base44.entities.Agenda.update(agenda.id, {
-      rocks: [...existing, { ...target, done: true }],
-    });
-    setSaving(false);
-  };
+  // Trash on an active rock moves it to Inactive (it can be restored from there).
+  const handleDelete = (id) => patch(id, { deleted: true, inactive_at: new Date().toISOString() });
+  const handleComplete = (id) => patch(id, { done: true, deleted: false, completed_at: new Date().toISOString() });
+  const handleRestore = (id) => patch(id, { done: false, deleted: false, completed_at: "", inactive_at: "" });
+  const handleDeleteForever = (id) => persist(allRocks.filter((r) => r.id !== id));
+  const handleUpdate = (updatedRock) => persist(allRocks.map((r) => (r.id === updatedRock.id ? updatedRock : r)));
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -434,18 +476,40 @@ export default function RockTracker({ agenda, onClose }) {
           </div>
         </div>
 
+        {/* Active / Complete / Inactive */}
+        <div className="flex gap-1 px-6 pt-3">
+          {STATUS_TABS.map((t) => (
+            <button key={t.id} onClick={() => { setTab(t.id); if (t.id !== "active") setShowForm(false); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-colors ${
+                tab === t.id ? "bg-neutral-900 text-white" : "text-neutral-500 hover:bg-neutral-100"
+              }`}>
+              {t.label}
+              <span className={`text-[10px] px-1.5 rounded-full ${tab === t.id ? "bg-white/20" : "bg-neutral-100 text-neutral-400"}`}>{counts[t.id]}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Rock list */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2">
-          {rocks.length === 0 && !showForm && (
-            <p className="text-sm text-neutral-400 text-center py-8">No rocks yet. Add one below.</p>
+          {shown.length === 0 && !showForm && (
+            <p className="text-sm text-neutral-400 text-center py-8">
+              {tab === "active" ? "No active rocks. Add one below."
+                : tab === "complete" ? "No completed rocks yet. Use the check mark on a rock to complete it."
+                : "No inactive rocks. Deleted rocks land here so they can be restored."}
+            </p>
           )}
 
-          {rocks.map((rock) => (
+          {tab === "active" && rocks.map((rock) => (
             <RockCard key={rock.id} rock={rock} onDelete={handleDelete} onUpdate={handleUpdate} onComplete={handleComplete} team={agenda.team || []} />
           ))}
 
+          {tab !== "active" && shown.map((rock) => (
+            <ClosedRockCard key={rock.id} rock={rock} onRestore={handleRestore}
+              onDeleteForever={tab === "inactive" ? handleDeleteForever : undefined} />
+          ))}
+
           {/* Add form */}
-          {showForm && (
+          {showForm && tab === "active" && (
             <div className="bg-neutral-50 rounded-2xl border border-neutral-200 p-4 space-y-2">
               <input
                 autoFocus
@@ -514,7 +578,7 @@ export default function RockTracker({ agenda, onClose }) {
         </div>
 
         {/* Footer */}
-        {!showForm && (
+        {!showForm && tab === "active" && (
           <div className="px-6 pb-5 flex gap-2">
             <button
               onClick={() => setShowForm(true)}

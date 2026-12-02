@@ -36,7 +36,7 @@ const withWho = (title, who) => (who ? <>{title} <span className="text-neutral-4
 function Details({ m }) {
   const c = m.changes || {};
   const segments = m.segments || [];
-  const hasChanges = ["issues_added", "issues_solved", "todos_added", "todos_completed", "milestones_completed", "people_added", "people_removed", "agenda_changes"]
+  const hasChanges = ["issues_added", "issues_solved", "todos_added", "todos_completed", "rocks_added", "rocks_completed", "rocks_inactive", "milestones_added", "milestones_completed", "people_added", "people_removed", "agenda_changes"]
     .some((k) => Array.isArray(c[k]) && c[k].length);
   const segmentNotes = segments.filter((s) => s.notes);
 
@@ -105,6 +105,10 @@ function Details({ m }) {
           <Section icon={CheckCircle2} title="Issues solved" color="text-emerald-600" rows={(c.issues_solved || []).map((i) => withWho(i.title, i.owner))} />
           <Section icon={ListTodo} title="To-dos created" color="text-blue-600" rows={(c.todos_added || []).map((t) => withWho(t.title, t.assignees))} />
           <Section icon={CheckCircle2} title="To-dos completed" color="text-emerald-600" rows={(c.todos_completed || []).map((t) => withWho(t.title, t.assignees))} />
+          <Section icon={Flag} title="Rocks added" color="text-violet-600" rows={(c.rocks_added || []).map((r) => withWho(r.title, r.owner))} />
+          <Section icon={CheckCircle2} title="Rocks completed" color="text-emerald-600" rows={(c.rocks_completed || []).map((r) => withWho(r.title, r.owner))} />
+          <Section icon={Flag} title="Rocks made inactive" color="text-neutral-500" rows={(c.rocks_inactive || []).map((r) => withWho(r.title, r.owner))} />
+          <Section icon={Flag} title="Rock milestones added" color="text-violet-600" rows={(c.milestones_added || []).map((x) => withWho(x.title, x.rock))} />
           <Section icon={Flag} title="Rock milestones completed" color="text-violet-600" rows={(c.milestones_completed || []).map((x) => withWho(x.title, x.rock))} />
           <Section icon={Users} title="People added" color="text-sky-600" rows={c.people_added} />
           <Section icon={Users} title="People removed" color="text-neutral-500" rows={c.people_removed} />
