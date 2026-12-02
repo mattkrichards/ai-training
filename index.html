@@ -5,11 +5,261 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Richards Supply Hub</title>
-<meta http-equiv="refresh" content="0; url=/ai/">
-<link rel="canonical" href="/ai/">
-<script>location.replace('/ai/' + location.hash);</script>
+<meta name="description" content="Start page for Richards Supply's internal sites: AI Training, MeetingRunner, the RX Training Library and the RX Performance Diagnostic.">
+<script>
+  // Old links like hub.richardssupply.com/#section pointed at the AI Training site; keep them working.
+  if (location.hash && location.hash.length > 1) location.replace('/ai/' + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ab2c24'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-style='italic' font-size='15' fill='white' text-anchor='middle'%3ERS%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --red: #ab2c24;
+    --red-deep: #861f19;
+    --red-tint: #f8ecea;
+    --ink: #1b1c1e;
+    --text: #3b4046;
+    --muted: #687078;
+    --slate: #65737e;
+    --bg: #f3f2ef;
+    --card: #ffffff;
+    --line: #dfe2e6;
+    --charcoal: #232427;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --head: "Montserrat", var(--font);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #e79a93; outline-offset: 3px; }
+
+  /* Header */
+  .top { background: #fff; border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .top img { height: 34px; width: auto; display: block; }
+  .top .tag { font: 600 13px var(--font); color: var(--muted); letter-spacing: .02em; }
+
+  /* Hero */
+  .hero { background: var(--charcoal); color: #fff; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--red);
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -80px; top: -60px; width: 420px; height: 420px;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 14px, transparent 14px 30px);
+    transform: skewX(-12deg); pointer-events: none;
+  }
+  .hero-in { max-width: 1120px; margin: 0 auto; padding: 44px 24px 92px; position: relative; z-index: 1; }
+  .eyebrow { font: 700 12px var(--head); letter-spacing: .14em; text-transform: uppercase; color: #e7a49e; margin: 0 0 10px; }
+  .hero h1 { font: 800 clamp(30px, 4.4vw, 44px)/1.1 var(--head); margin: 0; letter-spacing: -.01em; }
+  .hero p { margin: 12px 0 0; max-width: 700px; color: #c9ccd1; font-size: 17px; }
+
+  /* Tiles */
+  main { flex: 1; }
+  .wrap { max-width: 1120px; margin: -60px auto 0; padding: 0 24px 56px; position: relative; z-index: 2; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .tile {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(20,22,26,.05), 0 6px 18px rgba(20,22,26,.06);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    overflow: hidden;
+  }
+  .tile::before { content: ""; height: 4px; background: var(--accent, var(--red)); }
+  .tile:hover, .tile:focus-within {
+    transform: translateY(-3px); border-color: #cfd3d8;
+    box-shadow: 0 2px 4px rgba(20,22,26,.06), 0 14px 30px rgba(20,22,26,.12);
+  }
+  .tile-body { padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .tile-head { display: flex; align-items: center; gap: 14px; }
+  .ic {
+    flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--tint, var(--red-tint)); color: var(--accent, var(--red));
+  }
+  .ic svg { width: 26px; height: 26px; }
+  .cat { font: 700 11px var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .tile h2 { font: 700 20px/1.2 var(--head); color: var(--ink); margin: 0; }
+  /* The whole tile is clickable through the title link */
+  .tile h2 a { text-decoration: none; }
+  .tile h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 14px; }
+  .tile h2 a:focus-visible { outline: none; }
+  .tile h2 a:focus-visible::after { outline: 3px solid #e79a93; outline-offset: -3px; }
+  .desc { margin: 0; color: var(--text); font-size: 15px; }
+  .tile-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 22px 14px; border-top: 1px solid var(--line); background: #fafafa;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 14px; position: relative; z-index: 2; }
+  .links a { font-size: 13px; font-weight: 600; color: var(--slate); text-decoration: none; }
+  .links a:hover { color: var(--red); text-decoration: underline; }
+  .go { font: 700 13px var(--head); color: var(--accent, var(--red)); display: inline-flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; }
+  .go svg { width: 16px; height: 16px; transition: transform .18s ease; }
+  .tile:hover .go svg { transform: translateX(3px); }
+  .path { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+
+  /* RX tiles use the Richards Xpress livery */
+  .tile.rx { --accent: #ab2c24; --tint: #1b1c1e; }
+  .tile.rx .ic { color: #fff; background: #1b1c1e; }
+  .tile.rx .ic img { width: 34px; height: 34px; display: block; }
+
+  footer { border-top: 1px solid var(--line); background: #fff; }
+  .foot-in { max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .top .tag { display: none; }
+    .hero-in { padding: 32px 20px 84px; }
+    .wrap { padding: 0 16px 40px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile, .go svg { transition: none; }
+    .tile:hover, .tile:focus-within { transform: none; }
+  }
+</style>
 </head>
-<body style="font-family:system-ui,sans-serif;padding:40px">
-<p>Redirecting to <a href="/ai/">AI Training</a>…</p>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a href="/" aria-label="Richards Supply Hub home"><img src="/brand/richards-supply/rs-logo-horizontal-dark.png" alt="Richards Supply Company" width="220" height="34"></a>
+    <span class="tag">Team Hub</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">hub.richardssupply.com</p>
+    <h1>Richards Supply Hub</h1>
+    <p>Start here for the company's training sites and team tools. Pick a tile to open it.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="grid" id="tiles" aria-label="Sites on the hub"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <span>Richards Supply Company · Waco · Temple · Fort Worth</span>
+    <span>Questions about the hub? Contact the Technology team.</span>
+  </div>
+</footer>
+
+<script>
+/*
+  ===== HUB TILES =====
+  To add a site: copy one block below and change the fields.
+    title    tile heading
+    category small label above the heading
+    href     where the tile goes (a folder on this site like "/new-site/", or a full https:// link)
+    desc     one or two sentences
+    icon     one of: graduation, calendar, play, gauge, link  (or "rx" for the Richards Xpress icon)
+    rx       true = use the Richards Xpress (black/red) look
+    links    optional quick links shown at the bottom of the tile
+  Tiles appear in the order listed.
+*/
+var TILES = [
+  {
+    title: "AI Training",
+    category: "Training",
+    href: "/ai/",
+    desc: "Required AI courses for every employee, with your progress, how to use AI safely, and which data is OK to use.",
+    icon: "graduation",
+    links: [
+      { label: "Quick reference", href: "/ai/reference.html" },
+      { label: "Move to a company account", href: "/ai/migration.html" },
+      { label: "Training Creator", href: "/ai/admin.html" }
+    ]
+  },
+  {
+    title: "MeetingRunner",
+    category: "Team tools",
+    href: "/meeting-runner/",
+    desc: "Run L10 and team meetings: timed agendas, issues, to-dos, rocks and scorecard, with past meetings saved. Sign in with your Microsoft 365 account.",
+    icon: "calendar",
+    links: [
+      { label: "Meeting timer", href: "/meeting-runner/Timer/" }
+    ]
+  },
+  {
+    title: "RX Training Library",
+    category: "Richards Xpress",
+    href: "/rx/",
+    desc: "Searchable video training for the RX Scan and RX Builder inventory agreement tools, with watched checkmarks by course.",
+    icon: "play",
+    rx: true
+  },
+  {
+    title: "RX Performance Diagnostic",
+    category: "Richards Xpress",
+    href: "/rx-fit/",
+    desc: "A five-minute self-guided assessment for reps or customers that scores inventory performance and recommends an RX service tier.",
+    icon: "rx",
+    rx: true
+  }
+];
+
+var ICONS = {
+  graduation: '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.2V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.8"/><path d="M21 9v5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+  gauge: '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+};
+var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function iconHtml(name) {
+  if (name === "rx") return '<img src="/rx-fit/brand/rx-icon.png" alt="">';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.link) + '</svg>';
+}
+
+document.getElementById("tiles").innerHTML = TILES.map(function (t) {
+  var external = /^https?:\/\//i.test(t.href);
+  var target = external ? ' target="_blank" rel="noopener"' : "";
+  var links = (t.links || []).map(function (l) {
+    return '<a href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
+  }).join("");
+  return '' +
+    '<article class="tile' + (t.rx ? ' rx' : '') + '">' +
+      '<div class="tile-body">' +
+        '<div class="tile-head">' +
+          '<div class="ic">' + iconHtml(t.icon) + '</div>' +
+          '<div><p class="cat">' + esc(t.category) + '</p>' +
+          '<h2><a href="' + esc(t.href) + '"' + target + '>' + esc(t.title) + '</a></h2></div>' +
+        '</div>' +
+        '<p class="desc">' + esc(t.desc) + '</p>' +
+      '</div>' +
+      '<div class="tile-foot">' +
+        (links ? '<nav class="links" aria-label="' + esc(t.title) + ' quick links">' + links + '</nav>' : '<span class="path">' + esc(external ? t.href.replace(/^https?:\/\//, "") : "hub.richardssupply.com" + t.href) + '</span>') +
+        '<span class="go" aria-hidden="true">Open ' + ARROW + '</span>' +
+      '</div>' +
+    '</article>';
+}).join("");
+</script>
+<noscript>
+  <div style="max-width:1120px;margin:0 auto;padding:0 24px 40px">
+    <ul>
+      <li><a href="/ai/">AI Training</a></li>
+      <li><a href="/meeting-runner/">MeetingRunner</a></li>
+      <li><a href="/rx/">RX Training Library</a></li>
+      <li><a href="/rx-fit/">RX Performance Diagnostic</a></li>
+    </ul>
+  </div>
+</noscript>
 </body>
 </html>
