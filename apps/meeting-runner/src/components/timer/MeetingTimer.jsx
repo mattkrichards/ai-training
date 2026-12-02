@@ -11,6 +11,7 @@ import TodoTracker from "@/components/agenda/TodoTracker";
 import RockTracker from "@/components/agenda/RockTracker";
 import ScorecardTracker from "@/components/agenda/ScorecardTracker";
 import TeamTracker from "@/components/agenda/TeamTracker";
+import { snapshotOf, changesBetween } from "@/lib/meetingRecord";
 
 function formatTime(seconds) {
   const m = Math.floor(Math.abs(seconds) / 60);
@@ -620,9 +621,9 @@ export default function MeetingTimer({ agenda }) {
   // ── Meeting record (last meeting + history on the agenda) ─────────
   const startRef = useRef({
     startedAt: null,
-    doneIssues: new Set((agenda.issues || []).filter((i) => i.done && !i.deleted).map((i) => i.id)),
-    allTodos: new Set((agenda.todos || []).map((t) => t.id)),
-    doneTodos: new Set((agenda.todos || []).filter((t) => t.done && !t.deleted).map((t) => t.id)),
+    // Agenda state when the meeting opened. Used as the "before" picture only when there's
+    // no earlier meeting record with a snapshot to compare against.
+    baseline: snapshotOf({ ...agenda, team: agenda.team || [], items }),
   });
   const recordedRef = useRef(false);
   useEffect(() => {
@@ -633,29 +634,51 @@ export default function MeetingTimer({ agenda }) {
     if (recordedRef.current || !startRef.current.startedAt) return;
     recordedRef.current = true;
     const now = new Date();
-    const allIssues = [...hiddenIssuesRef.current, ...issues];
-    const allTodos = [...hiddenTodosRef.current, ...todos].filter((t) => !t.deleted);
     const pad = (n) => String(n).padStart(2, "0");
-    const entry = {
-      id: Math.random().toString(36).slice(2, 10),
-      date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-      started_at: startRef.current.startedAt,
-      ended_at: now.toISOString(),
-      duration_seconds: totalElapsed,
-      planned_minutes: items.reduce((n, it) => n + (Number(it.duration) || 0), 0),
-      items_completed: completed.length,
-      items_total: items.length,
-      issues_solved: allIssues.filter((i) => i.done && !i.deleted && !startRef.current.doneIssues.has(i.id)).length,
-      todos_added: allTodos.filter((t) => !startRef.current.allTodos.has(t.id)).length,
-      todos_completed: allTodos.filter((t) => t.done && !startRef.current.doneTodos.has(t.id)).length,
-      notes: items.map((it, idx) => (meetingNotes[idx] ? `${it.title}: ${meetingNotes[idx]}` : null)).filter(Boolean).join("\n"),
-      ended_early: !!endedEarly,
-      run_by: user?.full_name || user?.email || "",
-    };
+    // Include time on the item that's still running.
+    const spent = { ...timeSpent };
+    if (running && itemStartRef.current) {
+      spent[currentIdx] = (spent[currentIdx] || 0) + Math.floor((Date.now() - itemStartRef.current) / 1000);
+    }
     try {
       const [fresh] = await base44.entities.Agenda.filter({ id: agenda.id });
-      const history = [entry, ...((fresh && fresh.meeting_history) || [])].slice(0, 100);
-      await base44.entities.Agenda.update(agenda.id, { last_meeting: entry, meeting_history: history });
+      const state = fresh || liveAgenda();
+      const snapshot = snapshotOf({ ...state, team: state.team || team, items });
+      const previous = ((fresh && fresh.meeting_history) || []).find((m) => m.snapshot);
+      const changes = changesBetween(previous ? previous.snapshot : startRef.current.baseline, snapshot);
+      const entry = {
+        id: Math.random().toString(36).slice(2, 10),
+        date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+        started_at: startRef.current.startedAt,
+        ended_at: now.toISOString(),
+        duration_seconds: totalElapsed,
+        planned_minutes: items.reduce((n, it) => n + (Number(it.duration) || 0), 0),
+        items_completed: completed.length,
+        items_total: items.length,
+        segments: items.map((it, idx) => ({
+          title: it.title,
+          presenter: it.presenter || "",
+          planned_minutes: Number(it.duration) || 0,
+          actual_seconds: spent[idx] || 0,
+          completed: completed.includes(idx),
+          notes: meetingNotes[idx] || "",
+        })),
+        notes: items.map((it, idx) => (meetingNotes[idx] ? `${it.title}: ${meetingNotes[idx]}` : null)).filter(Boolean).join("\n"),
+        changes_since: previous ? previous.started_at || previous.date : null,
+        changes,
+        // Counts kept for the agenda list and older screens.
+        issues_solved: changes.issues_solved.length,
+        todos_added: changes.todos_added.length,
+        todos_completed: changes.todos_completed.length,
+        ended_early: !!endedEarly,
+        run_by: user?.full_name || user?.email || "",
+        snapshot,
+      };
+      // Only the newest record needs its snapshot.
+      const older = ((fresh && fresh.meeting_history) || []).map(({ snapshot: _s, ...m }) => m); // eslint-disable-line no-unused-vars
+      const history = [entry, ...older].slice(0, 100);
+      const { snapshot: _snap, ...last } = entry; // eslint-disable-line no-unused-vars
+      await base44.entities.Agenda.update(agenda.id, { last_meeting: last, meeting_history: history });
     } catch (e) {
       console.error("Couldn't save the meeting record:", e);
       recordedRef.current = false;
