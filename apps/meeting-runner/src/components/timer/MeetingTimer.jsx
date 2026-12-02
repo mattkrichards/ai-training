@@ -105,9 +105,17 @@ export default function MeetingTimer({ agenda }) {
   const [rocks, setRocks] = useState(
     (agenda.rocks || []).filter((r) => !r.deleted && !r.done)
   );
+  // Completed (done) and inactive (deleted) rocks. Kept in a ref for saving and in state for the subtabs.
   const hiddenRocksRef = useRef(
     (agenda.rocks || []).filter((r) => r.deleted || r.done)
   );
+  const [closedRocks, setClosedRocksState] = useState(hiddenRocksRef.current);
+  const setClosedRocks = (list) => { hiddenRocksRef.current = list; setClosedRocksState(list); };
+  const [rocksTab, setRocksTab] = useState("active"); // "active" | "complete" | "inactive"
+  const [milestoneFor, setMilestoneFor] = useState(null); // rock id with the add-milestone form open
+  const [milestoneForm, setMilestoneForm] = useState({ title: "", due_date: "", description: "" });
+  const [confirmForeverId, setConfirmForeverId] = useState(null);
+  const openedAtRef = useRef(new Date().toISOString());
   const [showAddRockForm, setShowAddRockForm] = useState(false);
   const [addRockForm, setAddRockForm] = useState({ title: "", owner: "", start_date: "", due_date: "", on_track: true });
   const [editingRockId, setEditingRockId] = useState(null);
@@ -148,7 +156,7 @@ export default function MeetingTimer({ agenda }) {
       const split = (list = []) => [list.filter((x) => !x.deleted && !x.done), list.filter((x) => x.deleted || x.done)];
       const [ai, hi] = split(rec.issues); setIssues(ai); hiddenIssuesRef.current = hi;
       const [at, ht] = split(rec.todos); setTodos(at); hiddenTodosRef.current = ht;
-      const [ar, hr] = split(rec.rocks); setRocks(ar); hiddenRocksRef.current = hr;
+      const [ar, hr] = split(rec.rocks); setRocks(ar); setClosedRocks(hr);
       setScorecard(rec.scorecard || []);
       setTeam(rec.team || []);
     } catch (e) {
@@ -415,9 +423,10 @@ export default function MeetingTimer({ agenda }) {
     await persistRocks(updated);
   };
 
+  // Trash moves a rock to Inactive; it can be restored from that subtab.
   const handleDeleteRock = async (id) => {
     const target = rocks.find((r) => r.id === id);
-    hiddenRocksRef.current = [...hiddenRocksRef.current, { ...target, deleted: true }];
+    setClosedRocks([...hiddenRocksRef.current, { ...target, deleted: true, inactive_at: new Date().toISOString() }]);
     const updated = rocks.filter((r) => r.id !== id);
     setRocks(updated);
     await base44.entities.Agenda.update(agenda.id, {
@@ -448,14 +457,57 @@ export default function MeetingTimer({ agenda }) {
 
   const handleCompleteRock = async (id) => {
     const target = rocks.find((r) => r.id === id);
-    const doneRecord = { ...target, done: true };
-    hiddenRocksRef.current = [...hiddenRocksRef.current, doneRecord];
+    const doneRecord = { ...target, done: true, deleted: false, completed_at: new Date().toISOString() };
+    setClosedRocks([...hiddenRocksRef.current, doneRecord]);
     const updated = rocks.filter((r) => r.id !== id);
     setRocks(updated);
     await base44.entities.Agenda.update(agenda.id, {
       rocks: [...hiddenRocksRef.current, ...updated],
     });
   };
+
+  // Move a completed or inactive rock back to Active.
+  const handleRestoreRock = async (id) => {
+    const target = hiddenRocksRef.current.find((r) => r.id === id);
+    if (!target) return;
+    setClosedRocks(hiddenRocksRef.current.filter((r) => r.id !== id));
+    const updated = [...rocks, { ...target, done: false, deleted: false, completed_at: "", inactive_at: "" }];
+    setRocks(updated);
+    await persistRocks(updated);
+  };
+
+  const handleDeleteRockForever = async (id) => {
+    setConfirmForeverId(null);
+    setClosedRocks(hiddenRocksRef.current.filter((r) => r.id !== id));
+    await persistRocks(rocks);
+  };
+
+  // ── Milestones (added and checked off during the meeting) ──────
+  const updateRockMilestones = async (rockId, fn) => {
+    const updated = rocks.map((r) => (r.id === rockId ? { ...r, milestones: fn(r.milestones || []) } : r));
+    setRocks(updated);
+    await persistRocks(updated);
+  };
+
+  const handleAddMilestone = async (rockId) => {
+    if (!milestoneForm.title.trim()) return;
+    const milestone = {
+      id: genId(),
+      title: milestoneForm.title.trim(),
+      description: milestoneForm.description.trim(),
+      due_date: milestoneForm.due_date,
+      done: false,
+    };
+    setMilestoneForm({ title: "", due_date: "", description: "" });
+    setMilestoneFor(null);
+    await updateRockMilestones(rockId, (list) => [...list, milestone]);
+  };
+
+  const handleToggleMilestone = (rockId, milestoneId) =>
+    updateRockMilestones(rockId, (list) => list.map((m) => (m.id === milestoneId ? { ...m, done: !m.done } : m)));
+
+  const handleDeleteMilestone = (rockId, milestoneId) =>
+    updateRockMilestones(rockId, (list) => list.filter((m) => m.id !== milestoneId));
 
   // ── Scorecard actions ──────────────────────────────────────────
   const persistScorecard = async (updated) => {
@@ -591,6 +643,12 @@ export default function MeetingTimer({ agenda }) {
       text += "\n";
     } else {
       text += `Rocks: none\n\n`;
+    }
+    const rocksCompletedNow = closedRocks.filter((r) => r.done && r.completed_at && r.completed_at >= openedAtRef.current);
+    if (rocksCompletedNow.length > 0) {
+      text += `Rocks completed this meeting:\n`;
+      rocksCompletedNow.forEach((r) => { text += `  ✓ ${r.title}${r.owner ? ` — ${r.owner}` : ""}\n`; });
+      text += "\n";
     }
 
     return text.trim();
@@ -1220,7 +1278,7 @@ export default function MeetingTimer({ agenda }) {
                     <Wand2 className="w-3 h-3" /> Manage / Import
                   </button>
                   <button
-                    onClick={() => setShowAddRockForm((v) => !v)}
+                    onClick={() => { setRocksTab("active"); setShowAddRockForm((v) => !v); }}
                     className="p-1 rounded-lg text-white/30 hover:text-white/70 hover:bg-white/10 transition-colors"
                     title="Add rock"
                   >
@@ -1229,7 +1287,77 @@ export default function MeetingTimer({ agenda }) {
                 </div>
               </div>
 
-              {showAddRockForm && (
+              <div className="flex gap-1 px-2 mb-3">
+                {[
+                  { id: "active", label: "Active", n: rocks.length },
+                  { id: "complete", label: "Complete", n: closedRocks.filter((r) => r.done && !r.deleted).length },
+                  { id: "inactive", label: "Inactive", n: closedRocks.filter((r) => r.deleted).length },
+                ].map((t) => (
+                  <button key={t.id} onClick={() => setRocksTab(t.id)}
+                    className={`flex-1 flex items-center justify-center gap-1 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-lg transition-colors ${
+                      rocksTab === t.id ? "bg-white/15 text-white" : "text-white/35 hover:text-white/70 hover:bg-white/5"
+                    }`}>
+                    {t.label}
+                    <span className={`px-1 rounded ${rocksTab === t.id ? "bg-white/20" : "bg-white/5"}`}>{t.n}</span>
+                  </button>
+                ))}
+              </div>
+
+              {rocksTab !== "active" && (() => {
+                const list = closedRocks.filter((r) => (rocksTab === "complete" ? r.done && !r.deleted : r.deleted));
+                return (
+                  <div className="space-y-1.5 flex-1">
+                    {list.length === 0 && (
+                      <p className="text-xs text-white/20 px-2">
+                        {rocksTab === "complete" ? "No completed rocks." : "No inactive rocks. Deleted rocks land here."}
+                      </p>
+                    )}
+                    {list.map((rock) => {
+                      const when = rock.done ? rock.completed_at : rock.inactive_at;
+                      const ms = rock.milestones || [];
+                      return (
+                        <div key={rock.id} className="rounded-xl p-2.5 bg-white/5 border border-white/5">
+                          <div className="flex items-start gap-1.5">
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-medium leading-snug ${rock.done ? "text-white/70" : "text-white/40"}`}>
+                                {rock.done && <CheckCircle2 className="inline w-3 h-3 text-emerald-400 mr-1 -mt-0.5" />}
+                                {rock.title}
+                              </p>
+                              {rock.owner && <p className="text-[10px] text-white/30 mt-0.5">{rock.owner}</p>}
+                              <p className="text-[10px] text-white/20">
+                                {ms.length > 0 && `${ms.filter((m) => m.done).length}/${ms.length} milestones`}
+                                {ms.length > 0 && when && " · "}
+                                {when && `${rock.done ? "Completed" : "Inactive since"} ${new Date(when).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-0.5 flex-shrink-0">
+                              <button onClick={() => handleRestoreRock(rock.id)} title="Move back to Active"
+                                className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold text-white/40 hover:text-white hover:bg-white/10 rounded transition-colors">
+                                <RotateCcw className="w-3 h-3" /> Restore
+                              </button>
+                              {rocksTab === "inactive" && (confirmForeverId === rock.id ? (
+                                <>
+                                  <button onClick={() => handleDeleteRockForever(rock.id)}
+                                    className="px-1.5 py-0.5 text-[10px] font-semibold text-white bg-red-500/80 hover:bg-red-500 rounded transition-colors">Delete forever</button>
+                                  <button onClick={() => setConfirmForeverId(null)}
+                                    className="px-1 text-[10px] text-white/40 hover:text-white/70">Cancel</button>
+                                </>
+                              ) : (
+                                <button onClick={() => setConfirmForeverId(rock.id)} title="Delete permanently"
+                                  className="p-0.5 text-white/20 hover:text-red-400 transition-colors">
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+
+              {rocksTab === "active" && showAddRockForm && (
                 <div className="mx-2 mb-3 bg-white/5 rounded-xl p-3 space-y-2 border border-white/10">
                   <input autoFocus type="text" placeholder="Rock title *" value={addRockForm.title}
                     onChange={(e) => setAddRockForm((f) => ({ ...f, title: e.target.value }))}
@@ -1272,11 +1400,11 @@ export default function MeetingTimer({ agenda }) {
                 </div>
               )}
 
-              {rocks.length === 0 && !showAddRockForm && (
-                <p className="text-xs text-white/20 px-2 mb-2">No rocks.</p>
+              {rocksTab === "active" && rocks.length === 0 && !showAddRockForm && (
+                <p className="text-xs text-white/20 px-2 mb-2">No active rocks.</p>
               )}
 
-              <div className="space-y-1.5 flex-1">
+              {rocksTab === "active" && <div className="space-y-1.5 flex-1">
                 {rocks.map((rock) => (
                   <div key={rock.id} className="rounded-xl p-2.5 bg-white/5 border border-white/5 hover:border-white/10 transition-all">
                     {editingRockId === rock.id ? (
@@ -1332,7 +1460,7 @@ export default function MeetingTimer({ agenda }) {
                               <button onClick={() => handleStartEditRock(rock)} title="Edit" className="p-0.5 text-white/20 hover:text-blue-400 transition-colors">
                                 <Pencil className="w-3 h-3" />
                               </button>
-                              <button onClick={() => handleDeleteRock(rock.id)} className="p-0.5 text-white/20 hover:text-red-400 transition-colors">
+                              <button onClick={() => handleDeleteRock(rock.id)} title="Move to Inactive" className="p-0.5 text-white/20 hover:text-red-400 transition-colors">
                                 <Trash2 className="w-3 h-3" />
                               </button>
                             </div>
@@ -1340,21 +1468,60 @@ export default function MeetingTimer({ agenda }) {
                         </div>
                         {(rock.milestones || []).length > 0 && (
                           <div className="mt-1.5 space-y-0.5">
-                            {rock.milestones.map((m) => (
-                              <div key={m.id}>
-                                <p className={`text-[10px] ${m.done ? "text-white/20 line-through" : "text-white/40"}`}>
-                                  · {m.title}{m.due_date ? ` (${m.due_date})` : ""}
-                                </p>
-                                {m.description && <p className="text-[10px] text-white/25 ml-2 whitespace-pre-line">{m.description}</p>}
-                              </div>
-                            ))}
+                            {rock.milestones.map((m) => {
+                              const overdue = !m.done && m.due_date && m.due_date < new Date().toISOString().slice(0, 10);
+                              return (
+                                <div key={m.id} className="group flex items-start gap-1">
+                                  <button onClick={() => handleToggleMilestone(rock.id, m.id)} title={m.done ? "Mark not done" : "Mark done"} className="flex-shrink-0 mt-px">
+                                    <CheckCircle2 className={`w-3 h-3 ${m.done ? "text-emerald-400" : "text-white/20 hover:text-emerald-400"}`} />
+                                  </button>
+                                  <div className="flex-1 min-w-0">
+                                    <p className={`text-[10px] ${m.done ? "text-white/20 line-through" : "text-white/50"}`}>
+                                      {m.title}
+                                      {m.due_date && <span className={overdue ? "text-red-400 font-semibold" : ""}> ({m.due_date})</span>}
+                                    </p>
+                                    {m.description && <p className="text-[10px] text-white/25 whitespace-pre-line">{m.description}</p>}
+                                  </div>
+                                  <button onClick={() => handleDeleteMilestone(rock.id, m.id)} title="Delete milestone"
+                                    className="opacity-0 group-hover:opacity-100 p-0.5 text-white/20 hover:text-red-400 transition-all">
+                                    <X className="w-2.5 h-2.5" />
+                                  </button>
+                                </div>
+                              );
+                            })}
                           </div>
+                        )}
+                        {milestoneFor === rock.id ? (
+                          <div className="mt-2 space-y-1.5 bg-white/5 rounded-lg p-2 border border-white/10">
+                            <input autoFocus type="text" placeholder="Milestone title *" value={milestoneForm.title}
+                              onChange={(e) => setMilestoneForm((f) => ({ ...f, title: e.target.value }))}
+                              onKeyDown={(e) => { if (e.key === "Enter") handleAddMilestone(rock.id); if (e.key === "Escape") setMilestoneFor(null); }}
+                              className="w-full bg-transparent text-[11px] text-white placeholder:text-white/30 outline-none border-b border-white/10 pb-1" />
+                            <input type="text" placeholder="Description (optional)" value={milestoneForm.description}
+                              onChange={(e) => setMilestoneForm((f) => ({ ...f, description: e.target.value }))}
+                              onKeyDown={(e) => e.key === "Enter" && handleAddMilestone(rock.id)}
+                              className="w-full bg-transparent text-[10px] text-white/70 placeholder:text-white/25 outline-none border-b border-white/10 pb-1" />
+                            <input type="date" value={milestoneForm.due_date}
+                              onChange={(e) => setMilestoneForm((f) => ({ ...f, due_date: e.target.value }))}
+                              className="w-full bg-white/5 rounded text-[10px] text-white/60 outline-none px-1 py-0.5" />
+                            <div className="flex gap-2">
+                              <button onClick={() => handleAddMilestone(rock.id)} disabled={!milestoneForm.title.trim()}
+                                className="px-2 py-0.5 bg-white text-black text-[10px] font-semibold rounded disabled:opacity-40 hover:bg-white/90 transition-colors">Add</button>
+                              <button onClick={() => { setMilestoneFor(null); setMilestoneForm({ title: "", due_date: "", description: "" }); }}
+                                className="text-[10px] text-white/40 hover:text-white/70 transition-colors">Cancel</button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button onClick={() => { setMilestoneFor(rock.id); setMilestoneForm({ title: "", due_date: "", description: "" }); }}
+                            className="mt-1.5 flex items-center gap-1 text-[10px] text-white/25 hover:text-white/70 transition-colors">
+                            <Plus className="w-2.5 h-2.5" /> Add milestone
+                          </button>
                         )}
                       </>
                     )}
                   </div>
                 ))}
-              </div>
+              </div>}
             </>
           )}
 

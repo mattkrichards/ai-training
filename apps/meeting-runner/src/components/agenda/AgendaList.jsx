@@ -93,7 +93,7 @@ export default function AgendaList({ onNew, onEdit }) {
     const itemCount = (agenda.items || []).length;
     const openIssues = (agenda.issues || []).filter((i) => !i.deleted && !i.done).length;
     const openTodos = (agenda.todos || []).filter((t) => !t.deleted && !t.done).length;
-    const openRocks = (agenda.rocks || []).filter((r) => !r.deleted).length;
+    const openRocks = (agenda.rocks || []).filter((r) => !r.deleted && !r.done).length;
     const metricCount = (agenda.scorecard || []).length;
     const teamCount = agenda.team_id ? 0 : (agenda.team || []).length;
     const last = agenda.last_meeting;
