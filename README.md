@@ -1,5 +1,13 @@
 # Richards Supply — AI Training Site
 
+## Hub landing page (`/`)
+
+Live at **https://hub.richardssupply.com/**. The root `index.html` is a start page with one tile per site on the hub (AI Training, MeetingRunner, RX Training Library, RX Performance Diagnostic).
+
+- **Add or change a tile**: edit the `TILES` list near the bottom of `index.html` on GitHub. Each tile has `title`, `category`, `href`, `desc`, `icon` (`graduation`, `calendar`, `play`, `gauge`, `link`, or `rx`), optional `rx: true` for the Richards Xpress look, and optional `links` (quick links at the bottom of the tile). Tiles show in list order.
+- Old links of the form `hub.richardssupply.com/#…` still forward to the AI Training site.
+- Uses the RS logo from `brand/richards-supply/` and the RS red (#AB2C24).
+
 Static site (plain HTML/CSS/JS, no build step) for the two required AI trainings:
 
 | Page | What it is |
