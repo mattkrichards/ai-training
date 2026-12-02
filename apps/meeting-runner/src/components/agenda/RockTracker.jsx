@@ -12,7 +12,71 @@ const emptyForm = () => ({
 
 // Rocks with done:true are treated as completed (soft-hidden like deleted)
 
-const emptyMilestone = () => ({ title: "", due_date: "" });
+const emptyMilestone = () => ({ title: "", description: "", due_date: "" });
+
+const todayIso = () => {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+};
+
+// Milestones in date order; undated ones go last, keeping their added order.
+const sortMilestones = (list) =>
+  [...(list || [])]
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => {
+      const da = a.m.due_date || "9999-99-99";
+      const db = b.m.due_date || "9999-99-99";
+      return da === db ? a.i - b.i : da < db ? -1 : 1;
+    })
+    .map((x) => x.m);
+
+const shortDate = (d) => {
+  if (!d) return "";
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};
+
+function MilestoneForm({ value, onChange, onSave, onCancel, saveLabel }) {
+  return (
+    <div className="space-y-1.5 bg-white rounded-xl border border-neutral-200 p-2.5">
+      <input
+        autoFocus
+        type="text"
+        placeholder="Milestone title *"
+        value={value.title}
+        onChange={(e) => onChange({ ...value, title: e.target.value })}
+        onKeyDown={(e) => e.key === "Enter" && onSave()}
+        className="w-full text-xs font-medium text-neutral-800 placeholder:text-neutral-300 bg-transparent outline-none border-b border-neutral-100 pb-1"
+      />
+      <textarea
+        placeholder="Description (optional): what done looks like, notes"
+        value={value.description}
+        rows={2}
+        onChange={(e) => onChange({ ...value, description: e.target.value })}
+        className="w-full text-xs text-neutral-600 placeholder:text-neutral-300 bg-transparent outline-none border-b border-neutral-100 pb-1 resize-y"
+      />
+      <div>
+        <label className="text-[10px] text-neutral-400 uppercase tracking-wider">Date</label>
+        <input
+          type="date"
+          value={value.due_date}
+          onChange={(e) => onChange({ ...value, due_date: e.target.value })}
+          className="w-full text-xs text-neutral-500 bg-transparent outline-none"
+        />
+      </div>
+      <div className="flex gap-2 pt-0.5">
+        <button onClick={onSave} disabled={!value.title.trim()}
+          className="px-3 py-1 bg-rs-red text-white text-[10px] font-semibold rounded-lg hover:bg-rs-red-deep disabled:opacity-40 transition-colors">
+          {saveLabel}
+        </button>
+        <button onClick={onCancel}
+          className="px-3 py-1 text-[10px] text-neutral-400 hover:text-neutral-700 transition-colors">
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
   const [expanded, setExpanded] = useState(false);
@@ -21,7 +85,12 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
   const [milestoneForm, setMilestoneForm] = useState(emptyMilestone());
   const [showMilestoneForm, setShowMilestoneForm] = useState(false);
   const [editingMilestoneId, setEditingMilestoneId] = useState(null);
-  const [editMilestoneForm, setEditMilestoneForm] = useState({ title: "", due_date: "" });
+  const [editMilestoneForm, setEditMilestoneForm] = useState(emptyMilestone());
+
+  const milestones = sortMilestones(rock.milestones);
+  const doneCount = milestones.filter((m) => m.done).length;
+  const today = todayIso();
+  const overdueCount = milestones.filter((m) => !m.done && m.due_date && m.due_date < today).length;
 
   const toggleOnTrack = () => onUpdate({ ...rock, on_track: !rock.on_track });
 
@@ -33,7 +102,13 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
 
   const addMilestone = () => {
     if (!milestoneForm.title.trim()) return;
-    const milestone = { id: genId(), title: milestoneForm.title.trim(), due_date: milestoneForm.due_date, done: false };
+    const milestone = {
+      id: genId(),
+      title: milestoneForm.title.trim(),
+      description: milestoneForm.description.trim(),
+      due_date: milestoneForm.due_date,
+      done: false,
+    };
     onUpdate({ ...rock, milestones: [...(rock.milestones || []), milestone] });
     setMilestoneForm(emptyMilestone());
     setShowMilestoneForm(false);
@@ -51,14 +126,17 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
   };
 
   const startEditMilestone = (m) => {
+    setShowMilestoneForm(false);
     setEditingMilestoneId(m.id);
-    setEditMilestoneForm({ title: m.title, due_date: m.due_date || "" });
+    setEditMilestoneForm({ title: m.title, description: m.description || "", due_date: m.due_date || "" });
   };
 
   const saveEditMilestone = (id) => {
     if (!editMilestoneForm.title.trim()) return;
     const updated = (rock.milestones || []).map((m) =>
-      m.id === id ? { ...m, title: editMilestoneForm.title.trim(), due_date: editMilestoneForm.due_date } : m
+      m.id === id
+        ? { ...m, title: editMilestoneForm.title.trim(), description: editMilestoneForm.description.trim(), due_date: editMilestoneForm.due_date }
+        : m
     );
     onUpdate({ ...rock, milestones: updated });
     setEditingMilestoneId(null);
@@ -113,7 +191,22 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
                 {rock.owner && <span className="text-xs text-neutral-400">{rock.owner}</span>}
                 {rock.start_date && <span className="text-xs text-neutral-300">{rock.start_date}</span>}
                 {rock.due_date && <span className="text-xs text-neutral-400">→ {rock.due_date}</span>}
+                {milestones.length > 0 && (
+                  <button onClick={() => setExpanded((v) => !v)}
+                    className="text-xs text-neutral-400 hover:text-neutral-600" title="Milestones done">
+                    {doneCount}/{milestones.length} milestones
+                  </button>
+                )}
+                {overdueCount > 0 && (
+                  <span className="text-[10px] font-semibold text-red-500">{overdueCount} overdue</span>
+                )}
               </div>
+              {milestones.length > 0 && (
+                <div className="mt-1.5 h-1 bg-neutral-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full transition-all"
+                    style={{ width: `${Math.round((doneCount / milestones.length) * 100)}%` }} />
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-1.5 flex-shrink-0">
               <button
@@ -143,6 +236,7 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
               <button
                 onClick={() => setExpanded((v) => !v)}
                 className="p-1 text-neutral-300 hover:text-neutral-500 rounded-lg transition-colors"
+                title={expanded ? "Hide milestones" : "Show milestones"}
               >
                 {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
@@ -161,81 +255,68 @@ function RockCard({ rock, onDelete, onUpdate, onComplete, team = [] }) {
         <div className="border-t border-neutral-100 px-3 pb-3 pt-2">
           <p className="text-[10px] font-semibold tracking-widest text-neutral-400 uppercase mb-2">Milestones</p>
           <div className="space-y-1.5">
-            {(rock.milestones || []).length === 0 && !showMilestoneForm && (
-              <p className="text-xs text-neutral-300">No milestones yet.</p>
+            {milestones.length === 0 && !showMilestoneForm && (
+              <p className="text-xs text-neutral-300">No milestones yet. Break the rock into steps, each with a date.</p>
             )}
-            {(rock.milestones || []).map((m) => (
-              <div key={m.id} className="group">
-                {editingMilestoneId === m.id ? (
-                  <div className="flex items-center gap-2 bg-white rounded-lg border border-neutral-200 px-2 py-1">
-                    <input
-                      autoFocus
-                      value={editMilestoneForm.title}
-                      onChange={(e) => setEditMilestoneForm((f) => ({ ...f, title: e.target.value }))}
-                      onKeyDown={(e) => e.key === "Enter" && saveEditMilestone(m.id)}
-                      className="flex-1 text-xs text-neutral-800 bg-transparent outline-none"
+            {milestones.map((m) => {
+              const overdue = !m.done && m.due_date && m.due_date < today;
+              return (
+                <div key={m.id} className="group">
+                  {editingMilestoneId === m.id ? (
+                    <MilestoneForm
+                      value={editMilestoneForm}
+                      onChange={setEditMilestoneForm}
+                      onSave={() => saveEditMilestone(m.id)}
+                      onCancel={() => setEditingMilestoneId(null)}
+                      saveLabel="Save"
                     />
-                    <input
-                      type="date"
-                      value={editMilestoneForm.due_date}
-                      onChange={(e) => setEditMilestoneForm((f) => ({ ...f, due_date: e.target.value }))}
-                      className="text-[10px] text-neutral-400 bg-transparent outline-none"
-                    />
-                    <button onClick={() => saveEditMilestone(m.id)} className="text-[10px] text-emerald-600 font-semibold hover:text-emerald-700">Save</button>
-                    <button onClick={() => setEditingMilestoneId(null)} className="text-[10px] text-neutral-400 hover:text-neutral-600">✕</button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => toggleMilestoneDone(m.id)} className="flex-shrink-0">
-                      <CheckCircle2 className={`w-3.5 h-3.5 ${m.done ? "text-emerald-500" : "text-neutral-300"}`} />
-                    </button>
-                    <span className={`text-xs flex-1 ${m.done ? "line-through text-neutral-300" : "text-neutral-600"}`}>{m.title}</span>
-                    {m.due_date && <span className="text-[10px] text-neutral-300">{m.due_date}</span>}
-                    <button onClick={() => startEditMilestone(m)} className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-300 hover:text-blue-400 transition-all">
-                      <Pencil className="w-3 h-3" />
-                    </button>
-                    <button onClick={() => deleteMilestone(m.id)} className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-300 hover:text-red-400 transition-all">
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                  ) : (
+                    <div className="flex items-start gap-2 bg-white rounded-lg border border-neutral-100 px-2 py-1.5">
+                      <button onClick={() => toggleMilestoneDone(m.id)} className="flex-shrink-0 mt-0.5" title={m.done ? "Mark not done" : "Mark done"}>
+                        <CheckCircle2 className={`w-3.5 h-3.5 ${m.done ? "text-emerald-500" : "text-neutral-300 hover:text-emerald-400"}`} />
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-xs font-medium ${m.done ? "line-through text-neutral-300" : "text-neutral-700"}`}>{m.title}</p>
+                        {m.description && (
+                          <p className={`text-[11px] mt-0.5 whitespace-pre-line ${m.done ? "text-neutral-300" : "text-neutral-500"}`}>{m.description}</p>
+                        )}
+                      </div>
+                      {m.due_date && (
+                        <span className={`text-[10px] flex-shrink-0 mt-0.5 ${overdue ? "text-red-500 font-semibold" : m.done ? "text-neutral-300" : "text-neutral-400"}`}
+                          title={overdue ? "Past due" : m.due_date}>
+                          {shortDate(m.due_date)}
+                        </span>
+                      )}
+                      <button onClick={() => startEditMilestone(m)} title="Edit milestone"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-300 hover:text-blue-400 transition-all">
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                      <button onClick={() => deleteMilestone(m.id)} title="Delete milestone"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-300 hover:text-red-400 transition-all">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {showMilestoneForm && (
-            <div className="mt-2 space-y-1.5 bg-white rounded-xl border border-neutral-200 p-2.5">
-              <input
-                autoFocus
-                type="text"
-                placeholder="Milestone title *"
-                value={milestoneForm.title}
-                onChange={(e) => setMilestoneForm((f) => ({ ...f, title: e.target.value }))}
-                onKeyDown={(e) => e.key === "Enter" && addMilestone()}
-                className="w-full text-xs text-neutral-800 placeholder:text-neutral-300 bg-transparent outline-none border-b border-neutral-100 pb-1"
+            <div className="mt-2">
+              <MilestoneForm
+                value={milestoneForm}
+                onChange={setMilestoneForm}
+                onSave={addMilestone}
+                onCancel={() => { setShowMilestoneForm(false); setMilestoneForm(emptyMilestone()); }}
+                saveLabel="Add"
               />
-              <input
-                type="date"
-                value={milestoneForm.due_date}
-                onChange={(e) => setMilestoneForm((f) => ({ ...f, due_date: e.target.value }))}
-                className="w-full text-xs text-neutral-500 bg-transparent outline-none"
-              />
-              <div className="flex gap-2 pt-0.5">
-                <button onClick={addMilestone} disabled={!milestoneForm.title.trim()}
-                  className="px-3 py-1 bg-rs-red text-white text-[10px] font-semibold rounded-lg hover:bg-rs-red-deep disabled:opacity-40 transition-colors">
-                  Add
-                </button>
-                <button onClick={() => { setShowMilestoneForm(false); setMilestoneForm(emptyMilestone()); }}
-                  className="px-3 py-1 text-[10px] text-neutral-400 hover:text-neutral-700 transition-colors">
-                  Cancel
-                </button>
-              </div>
             </div>
           )}
 
           {!showMilestoneForm && (
             <button
-              onClick={() => setShowMilestoneForm(true)}
+              onClick={() => { setEditingMilestoneId(null); setShowMilestoneForm(true); }}
               className="mt-2 flex items-center gap-1 text-[10px] text-neutral-400 hover:text-neutral-600 transition-colors"
             >
               <Plus className="w-3 h-3" /> Add Milestone
@@ -295,7 +376,7 @@ export default function RockTracker({ agenda, onClose }) {
       due_date: x.due_date || "",
       on_track: true,
       deleted: false,
-      milestones: (x.milestones || []).map((m) => ({ id: genId(), title: m.title, due_date: m.due_date || "", done: false })),
+      milestones: (x.milestones || []).map((m) => ({ id: genId(), title: m.title, description: m.description || "", due_date: m.due_date || "", done: false })),
     }));
     const updated = [...rocks, ...added];
     setRocks(updated);

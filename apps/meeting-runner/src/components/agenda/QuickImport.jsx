@@ -62,7 +62,7 @@ export default function QuickImport({ kind, team = [], existing = [], onImport, 
       key: i,
       include: !existingTitles.has(r.title.toLowerCase()),
       duplicate: existingTitles.has(r.title.toLowerCase()),
-      milestonesText: (r.milestones || []).map((m) => (m.due_date ? `${m.title} | ${m.due_date}` : m.title)).join("\n"),
+      milestonesText: (r.milestones || []).map((m) => [m.title, m.due_date || "", (m.description || "").replace(/\n+/g, "; ")].join(" | ").replace(/( \| )+$/, "")).join("\n"),
     }));
     if (!found.length) {
       setError(`No ${L.many} found. Put one per line, or use bullets.`);
@@ -89,8 +89,11 @@ export default function QuickImport({ kind, team = [], existing = [], onImport, 
             .map((l) => l.trim())
             .filter(Boolean)
             .map((l) => {
-              const [t, d] = l.split("|").map((x) => x.trim());
-              return { title: t, due_date: /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d : "", done: false };
+              const [t, d, ...rest] = l.split("|").map((x) => x.trim());
+              const isDate = /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+              // "Title | 2026-12-05 | description", or "Title | description" with no date
+              const description = (isDate ? rest : [d, ...rest]).filter(Boolean).join(" | ");
+              return { title: t, description, due_date: isDate ? d : "", done: false };
             }),
         }))
       );
@@ -143,7 +146,7 @@ export default function QuickImport({ kind, team = [], existing = [], onImport, 
               <span className="text-[11px] text-neutral-400">Word (.docx), PDF, picture, Excel, text. Or drag it onto this window.</span>
             </div>
             {kind === "rocks" && (
-              <p className="text-[11px] text-neutral-400">Indented or sub-bullet lines under a rock become its milestones. Dates in a line become due dates.</p>
+              <p className="text-[11px] text-neutral-400">Indented or sub-bullet lines under a rock become its milestones; lines indented under a milestone become its description. Dates in a line become due dates.</p>
             )}
             {team.length > 0 && <p className="text-[11px] text-neutral-400">Teammate names in a line ("- Janet", "(Matt)", "@Bobby") are set as the {L.owner.toLowerCase()}.</p>}
             {busy && <p className="text-xs text-neutral-600 flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {busy}</p>}
@@ -173,7 +176,7 @@ export default function QuickImport({ kind, team = [], existing = [], onImport, 
                         value={r.milestonesText}
                         onChange={(e) => update(r.key, "milestonesText", e.target.value)}
                         rows={Math.max(2, (r.milestonesText || "").split("\n").length)}
-                        placeholder="Milestones, one per line (optional). Add a due date after |, e.g. Map fields | 2026-12-05"
+                        placeholder="Milestones, one per line (optional). Add a date and description after |, e.g. Map fields | 2026-12-05 | Agree on field names with IT"
                         className={`${input} font-mono`}
                       />
                     )}

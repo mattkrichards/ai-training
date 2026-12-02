@@ -1,6 +1,7 @@
 // Turns pasted notes / OCR text into issues, to-dos or rocks.
 // Handles bullets, numbering, checkboxes, wrapped lines, owners named in the line,
-// and (for rocks) indented sub-bullets as milestones plus due dates.
+// and (for rocks) indented sub-bullets as milestones plus due dates; lines indented
+// under a milestone become its description.
 import { findDate } from "./dates.js";
 import { memberName } from "./team.js";
 
@@ -79,13 +80,31 @@ export function parseItems(text, { kind = "issues", team = [] } = {}) {
   if (kind === "rocks") {
     const baseIndent = Math.min(...lines.map((l) => l.indent));
     const rocks = [];
+    let msIndent = null; // indent of the current rock's milestones
     for (const l of lines) {
       const isChild = rocks.length && l.indent > baseIndent;
       if (isChild) {
+        const rock = rocks[rocks.length - 1];
+        const last = rock.milestones[rock.milestones.length - 1];
+        // Lines indented deeper than the milestones are the last milestone's description.
+        if (last && msIndent !== null && l.indent > msIndent) {
+          last.description = [last.description, cleanTitle(l.text)].filter(Boolean).join("\n");
+          continue;
+        }
+        if (msIndent === null || l.indent < msIndent) msIndent = l.indent;
         const d = pullDate(l.text);
-        rocks[rocks.length - 1].milestones.push({ title: cleanTitle(d.text), due_date: d.date, done: false });
+        // "Milestone — longer explanation" → description
+        let title = cleanTitle(d.text);
+        let description = "";
+        const split = title.match(/^(.{4,80}?)\s+[-–—:]\s+(.{12,})$/);
+        if (split) {
+          title = cleanTitle(split[1]);
+          description = split[2].trim();
+        }
+        rock.milestones.push({ title, description, due_date: d.date, done: false });
         continue;
       }
+      msIndent = null;
       const d = pullDate(l.text);
       const o = pullOwner(cleanTitle(d.text), team);
       rocks.push({ title: cleanTitle(o.text), owner: o.owner, due_date: d.date, milestones: [] });
