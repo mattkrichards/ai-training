@@ -583,6 +583,7 @@ export default function MeetingTimer({ agenda }) {
         if ((rock.milestones || []).length > 0) {
           rock.milestones.forEach((m) => {
             text += `     - ${m.title}${m.due_date ? ` (${m.due_date})` : ""}${m.done ? " ✓" : ""}\n`;
+            if (m.description) text += `         ${m.description.replace(/\n+/g, " ")}\n`;
           });
         }
       });
@@ -816,9 +817,12 @@ export default function MeetingTimer({ agenda }) {
                   {(rock.milestones || []).length > 0 && (
                     <div className="mt-1.5 ml-2 space-y-0.5">
                       {rock.milestones.map((m) => (
-                        <p key={m.id} className={`text-xs ${m.done ? "text-white/20 line-through" : "text-white/40"}`}>
-                          · {m.title}{m.due_date ? ` (${m.due_date})` : ""}
-                        </p>
+                        <div key={m.id}>
+                          <p className={`text-xs ${m.done ? "text-white/20 line-through" : "text-white/40"}`}>
+                            · {m.title}{m.due_date ? ` (${m.due_date})` : ""}
+                          </p>
+                          {m.description && <p className="text-[11px] text-white/25 ml-2.5 whitespace-pre-line">{m.description}</p>}
+                        </div>
                       ))}
                     </div>
                   )}
@@ -1314,9 +1318,12 @@ export default function MeetingTimer({ agenda }) {
                         {(rock.milestones || []).length > 0 && (
                           <div className="mt-1.5 space-y-0.5">
                             {rock.milestones.map((m) => (
-                              <p key={m.id} className={`text-[10px] ${m.done ? "text-white/20 line-through" : "text-white/40"}`}>
-                                · {m.title}{m.due_date ? ` (${m.due_date})` : ""}
-                              </p>
+                              <div key={m.id}>
+                                <p className={`text-[10px] ${m.done ? "text-white/20 line-through" : "text-white/40"}`}>
+                                  · {m.title}{m.due_date ? ` (${m.due_date})` : ""}
+                                </p>
+                                {m.description && <p className="text-[10px] text-white/25 ml-2 whitespace-pre-line">{m.description}</p>}
+                              </div>
                             ))}
                           </div>
                         )}
