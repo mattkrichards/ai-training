@@ -7,7 +7,7 @@
 <base href="/ai/">
 <title>Move your Claude account · AI Training</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b31b1b'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-style='italic' font-size='15' fill='white' text-anchor='middle'%3ERS%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.className += " js";</script>
 </head>
@@ -15,10 +15,27 @@
 <main>
 
   <div class="page-head" data-art="swap:orange">
-    <p class="eyebrow">Claude · Guide · 5 minutes</p>
+    <p class="eyebrow">Claude · Guide</p>
     <h1>Move your Claude account to the Richards Supply team</h1>
     <p class="lede">Richards Supply now has a company Claude workspace. Everyone who uses Claude for work will use it, signed in with their <b>@richardssupply.com</b> email. If you already have a Claude account, here's what happens to it and what to do.</p>
   </div>
+
+  <section class="section">
+    <h2>Why move?</h2>
+    <p class="muted" style="margin:0">The Richards Supply account does a lot more than a personal one. It's connected to the systems you already use.</p>
+    <div class="why">
+      <!-- Edit these cards as connectors and skills are added or removed for the team. -->
+      <div class="why-card"><span class="tag">Connector</span><h4>Microsoft 365</h4><p>Claude can read and search your Outlook email and calendar, Teams chats, SharePoint and OneDrive. It can also draft emails and replies for you.</p></div>
+      <div class="why-card"><span class="tag">Connector</span><h4>Proton CRM</h4><p>Look up customers, contacts, call notes, quotes and opportunities, and ask for product recommendations for an account.</p></div>
+      <div class="why-card"><span class="tag">Connector</span><h4>Retool</h4><p>Work with our Retool apps and the P21 data behind them, using your own Retool access.</p></div>
+      <div class="why-card"><span class="tag">Connector</span><h4>ZoomInfo</h4><p>Research companies and contacts before a call, and find new prospects that look like our best customers.</p></div>
+      <div class="why-card"><span class="tag">Connector</span><h4>Meeting notes</h4><p>Ask about past meetings in Granola and Claude Meetings: what was decided, who owns what, and the action items.</p></div>
+      <div class="why-card"><span class="tag">Built in</span><h4>Richards Supply brand</h4><p>Documents, slide decks and designs come out in Richards Supply colors with the RS logo, without you asking.</p></div>
+      <div class="why-card"><span class="tag">Built in</span><h4>Docs, decks and sheets</h4><p>Claude makes documents, slide decks and spreadsheets you can share with coworkers and download as Word, PowerPoint or PDF.</p></div>
+      <div class="why-card"><span class="tag">Protection</span><h4>Paid for and protected</h4><p>No personal subscription to pay. Our company agreement keeps Richards Supply data out of AI model training, and IT can help when something goes wrong.</p></div>
+    </div>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">You see the data your own logins allow. Claude can't see more of P21, Proton or SharePoint than you can.</p>
+  </section>
 
   <section class="section">
     <h2>Which one are you?</h2>
@@ -28,7 +45,7 @@
         <span class="q">A</span><b>My Claude account uses my @richardssupply.com email</b><span>You can bring your chats and projects with you.</span>
       </button>
       <button class="choice" type="button" data-path="personal" aria-pressed="false">
-        <span class="q">B</span><b>My Claude account uses a personal email</b><span>Gmail, Yahoo, iCloud, Outlook.com, and so on.</span>
+        <span class="q">B</span><b>My Claude account uses a personal email</b><span>Gmail, Yahoo, iCloud, Outlook.com, and so on. You'll bring your work over by hand.</span>
       </button>
       <button class="choice" type="button" data-path="new" aria-pressed="false">
         <span class="q">C</span><b>I don't have a Claude account yet</b><span>You'll start fresh with your work email.</span>
@@ -101,25 +118,111 @@
 
   <!-- ============ B. Personal email ============ -->
   <section class="path" id="personal">
-    <div class="path-head"><h2>B. Your account uses a personal email</h2><span class="pill warn">Starts fresh</span></div>
-    <p style="margin:4px 0 0">Claude keeps chats with the email address you sign in with, so chats on a personal email <b>can't be moved</b> to your work account. You'll join the company workspace with your work email and bring over only what you need, by hand. You can keep your personal account for personal use.</p>
+    <div class="path-head"><h2>B. Your account uses a personal email</h2><span class="pill warn">Bring it over by hand</span></div>
+    <p style="margin:4px 0 0">Claude keeps chats with the email address you sign in with, so chats on a personal email <b>can't be moved</b> to your work account automatically. You'll make a new account with your work email. Then you'll save three things from the old account and bring them into the new one: <b>what Claude knows about you</b>, your <b>projects</b>, and anything Claude <b>made</b> for you. You can keep your personal account for personal use.</p>
+    <div class="callout info"><b>Plan on 20–40 minutes,</b> depending on how much you have. Do it on a computer, with both accounts open in two browser tabs. Make one folder on your computer called <b>Claude move</b> to save everything in.</div>
 
+    <h3 class="part-head"><span>Part 1</span> Get your new account</h3>
     <div class="steps">
       <div class="step">
         <h4>Accept your invite with your work email</h4>
-        <p>Open the Claude invite sent to your <b>@richardssupply.com</b> email and sign in with that address. This makes a new, separate account in the Richards Supply workspace. Your personal account isn't touched.</p>
+        <p>Open the Claude invite sent to your <b>@richardssupply.com</b> email and sign in with that address. This makes a new, separate account in the Richards Supply workspace. Your personal account isn't touched, so <b>don't delete anything yet</b>.</p>
+      </div>
+    </div>
+
+    <h3 class="part-head"><span>Part 2</span> Save from your old account</h3>
+    <p class="part-note">Sign in to your <b>personal</b> account for these three steps.</p>
+    <div class="steps">
+      <div class="step">
+        <h4>Save what Claude knows about you</h4>
+        <p>Over time Claude learns things about you: your job, how you like answers written, what you use it for. This prompt gets Claude to write all of that out so the new account can learn it. Start a <b>new chat</b>, paste this in, and send it:</p>
+        <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>I'm moving to a new Claude account for work at Richards Supply. Write out everything you remember about me and how I work, as a plain list I can paste into the new account. Include:
+- my job and what I do day to day
+- the projects and regular tasks I use you for
+- how I like answers written and formatted
+- names, terms, and abbreviations I use often
+- any standing instructions I've given you
+
+Leave out anything personal that isn't about work. Put the whole list in one code block so I can copy it.</pre></div>
+        <p>Read what it writes and delete anything you don't want in a company account. Then copy it into a text file (Notepad is fine) and save it as <b>memory.txt</b> in your Claude move folder.</p>
       </div>
       <div class="step">
-        <h4>Bring over what you need, by hand</h4>
+        <h4>Save your projects</h4>
+        <p>Projects are the folders in the left sidebar under <span class="ui">Projects</span>, each with its own instructions and files. No projects? Skip this step. For <b>each project</b> you want to keep:</p>
         <ul>
-          <li><b>Project instructions</b> and your instructions for Claude: copy the text and paste it into a new project in your work account.</li>
-          <li><b>Files</b> you uploaded: re-upload them from your computer or OneDrive.</li>
-          <li><b>Useful chats:</b> copy out the parts you still need. Want a full copy? In your personal account, go to <span class="ui">Settings → Privacy → Export data</span>.</li>
+          <li>Open the project and start a new chat inside it. Paste this in:</li>
+        </ul>
+        <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>I'm rebuilding this project in a new Claude account. Write a complete project brief I can paste in as the new project's instructions:
+- what this project is for
+- the background you'd need to know to help me
+- how I want answers written
+- any rules, decisions, or examples we've settled on
+
+Then list every file in this project by name so I know what to upload again. Put the brief in one code block.</pre></div>
+        <ul>
+          <li>Save the brief as a text file named after the project (for example <b>Quote follow-ups.txt</b>).</li>
+          <li>Download the project's files: open the file in the project's file list and download it, or find the original on your computer or OneDrive. Put them in the same folder.</li>
         </ul>
       </div>
       <div class="step">
+        <h4>Save anything Claude made for you</h4>
+        <p><b>What's this?</b> Sometimes Claude builds something that opens in its own panel next to the chat instead of answering in plain text. Claude calls these <b>artifacts</b>. Examples:</p>
+        <div class="art-examples"><span>A document or letter</span><span>A slide deck</span><span>A spreadsheet or tracker</span><span>A chart</span><span>A web page</span><span>A calculator or small tool</span></div>
+        <p>If Claude has only ever answered you in the chat, you don't have any. Skip this step.</p>
+        <p><b>Find them.</b> If you see <span class="ui">Artifacts</span> in the left sidebar, they're all listed there. If not, ask Claude in a new chat:</p>
+        <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>Search my past chats and list every document, slide deck, spreadsheet, chart, web page, or tool you made for me that opened in its own panel. For each one, give the chat's name and one line about what it is, so I can find it and download it.</pre></div>
+        <p>Claude may not find every one, so also skim your chat list for anything you remember.</p>
+        <p><b>Download each one you want to keep.</b> Open it, then use the button at the top of its panel:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>If it's a…</th><th>Click</th><th>Save it as</th></tr></thead>
+          <tbody>
+            <tr><td>Document</td><td><span class="ui">Export</span></td><td>Word (.docx)</td></tr>
+            <tr><td>Slide deck</td><td><span class="ui">Export</span> or <span class="ui">Download</span></td><td>PowerPoint (.pptx)</td></tr>
+            <tr><td>Design, poster or flyer</td><td><span class="ui">Export</span></td><td>PDF, plus HTML if you'll want to edit it</td></tr>
+            <tr><td>Anything else (web page, chart, tool)</td><td>The download arrow, or the arrow next to <span class="ui">Copy</span></td><td>The file it offers (usually .html)</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:10px"><b>Trackers and tools you typed data into:</b> the download may not include what you entered. Copy that data into an Excel file too.</p>
+      </div>
+    </div>
+
+    <h3 class="part-head"><span>Part 3</span> Bring it into your new account</h3>
+    <p class="part-note">Switch to your <b>Richards Supply</b> account. Click your name in the bottom-left corner to check.</p>
+    <div class="steps">
+      <div class="step">
+        <h4>Import what Claude knows about you</h4>
+        <ul>
+          <li>Go to <span class="ui">Settings → Your Claude</span> (on older screens, <span class="ui">Settings → Memory</span>) and click <span class="ui">Start import</span>.</li>
+          <li>Paste everything from <b>memory.txt</b> into the box and submit it.</li>
+          <li>Check it: start a new chat and ask <i>"What do you know about me?"</i> Fix anything that's wrong by telling Claude.</li>
+        </ul>
+        <p class="muted" style="font-size:14px">Importing is a newer Claude feature and may not pick up every detail. If something's missing, just tell Claude in a chat.</p>
+      </div>
+      <div class="step">
+        <h4>Rebuild your projects</h4>
+        <ul>
+          <li>Click <span class="ui">Projects</span> in the left sidebar, then <span class="ui">New project</span>, and give it the same name.</li>
+          <li>Open the project's <span class="ui">Instructions</span> and paste in the brief you saved.</li>
+          <li>Add the project's files from your Claude move folder.</li>
+        </ul>
+        <p>Repeat for each project.</p>
+      </div>
+      <div class="step">
+        <h4>Bring back the things Claude made</h4>
+        <ul>
+          <li>Start a new chat (inside the right project, if it belongs to one).</li>
+          <li>Attach the file you downloaded with the <span class="ui">+</span> button, then send this:</li>
+        </ul>
+        <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>Recreate this file as something I can keep editing here: a document if it's a document, a slide deck if it's slides, and the same kind of page or tool if it's a web page. Keep the content and layout the same. Use the Richards Supply brand where it fits.</pre></div>
+        <p>Do one file per chat so each is easy to find later. Word and PowerPoint files come back nearly exact. For web pages and tools, check that everything still works.</p>
+      </div>
+    </div>
+
+    <h3 class="part-head"><span>Part 4</span> Wrap up</h3>
+    <div class="steps">
+      <div class="step">
         <h4>Clean up your personal account</h4>
-        <p>Delete chats, projects and files that have Richards Supply information in them: customers, pricing, orders, employees. Then use your personal account only for personal things.</p>
+        <p>Once everything is in the new account, go back to the personal one and delete chats, projects and files that have Richards Supply information in them: customers, pricing, orders, employees. Then delete your Claude move folder, or move it into your work OneDrive.</p>
       </div>
       <div class="step">
         <h4>Sort out the subscription</h4>
@@ -156,7 +259,7 @@
     <h2>Questions</h2>
     <details><summary>I didn't get an invite.</summary><p>Check your junk folder for an email from Claude. Still nothing? Use <b>Ask a question</b> at the top of the page and IT will send one.</p></details>
     <details><summary>Can IT see the chats in my personal account?</summary><p>No. IT only manages the Richards Supply workspace. If your account is on your work email and you choose <b>Bring what you can</b>, the chats you bring over become part of the company workspace, which is why you should delete anything personal first.</p></details>
-    <details><summary>I have both: one account on my work email and one on Gmail.</summary><p>Follow <b>A</b> for the work-email account. For the Gmail one, follow steps 2–4 of <b>B</b>: copy over what you need, then delete the company information from it.</p></details>
+    <details><summary>I have both: one account on my work email and one on Gmail.</summary><p>Follow <b>A</b> for the work-email account. For the Gmail one, follow Parts 2–4 of <b>B</b>: save what you need, bring it into your Richards Supply account, then delete the company information from the Gmail one.</p></details>
     <details><summary>Can I use Claude on my phone?</summary><p>Yes, once your account is set up. Sign in to the phone app with your work email. Just do the move itself on a computer.</p></details>
     <details><summary>I chose the wrong option.</summary><p>Moves can't be undone, but ask IT right away. We'll help you set things back up.</p></details>
   </section>
@@ -166,9 +269,9 @@
   </section>
 
 </main>
-<script src="assets/config.js?v=11"></script>
-<script src="assets/render.js?v=11"></script>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/config.js?v=12"></script>
+<script src="assets/render.js?v=12"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 (function () {
   var choices = document.querySelectorAll(".choice"), paths = document.querySelectorAll(".path");
@@ -181,6 +284,14 @@
   choices.forEach(function (c) { c.addEventListener("click", function () { show(c.getAttribute("data-path"), true); }); });
   var start = new URLSearchParams(location.search).get("path");
   if (start && document.getElementById(start)) show(start, false);
+  document.querySelectorAll(".prompt .copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.parentNode.querySelector("pre").textContent, done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy prompt"; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      else fallback();
+      function fallback() { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+    });
+  });
 })();
 </script>
 </body>
