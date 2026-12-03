@@ -3,6 +3,9 @@
   var RS = window.RS = window.RS || {};
   var R = RS.render;
   var page = document.body.getAttribute("data-page") || "home";
+  var TOOLS = C.tools || [];
+  var toolId = document.body.getAttribute("data-tool") || "";
+  function toolById(id) { return TOOLS.filter(function (t) { return t.id === id; })[0]; }
 
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
   function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
@@ -30,7 +33,9 @@
     ask: '<path d="M4 5h16v11H9l-5 4z"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    claude: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    copilot: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'
   };
   function icon(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + "</svg>"; }
 
@@ -62,7 +67,7 @@
     var nav = document.createElement("nav");
     nav.className = "sidebar"; nav.setAttribute("aria-label", "Main");
     function link(key, href, label, ic, extra) {
-      var on = page === key;
+      var on = toolId ? key === "tool-" + toolId : page === key;
       return '<a href="' + href + '"' + (on ? ' class="active" aria-current="page"' : "") + (extra || "") + ">" + icon(ic) + "<span>" + label + "</span></a>";
     }
     nav.innerHTML =
@@ -70,6 +75,9 @@
       '<div class="side-label">Learn</div>' +
       link("core", "index.html#core", "Core training", "core") +
       link("tool", "index.html#tool", "Tool training", "tool") +
+      (TOOLS.length ? '<div class="side-label">Tools</div>' + TOOLS.map(function (t) {
+        return link("tool-" + t.id, t.href, esc(t.name), I[t.menuIcon] ? t.menuIcon : "tool");
+      }).join("") : "") +
       '<div class="side-label">Resources</div>' +
       link("ref", "reference.html", "Quick reference", "ref") +
       link("mig", "migration.html", "Move to a company account", "mig") +
@@ -98,7 +106,9 @@
     var crumb = document.createElement("nav");
     crumb.className = "breadcrumb";
     crumb.setAttribute("aria-label", "Breadcrumb");
-    crumb.innerHTML = '<a href="index.html">Home</a><span>›</span>' + esc(label);
+    var parent = page !== "tool" && toolById(toolId);
+    crumb.innerHTML = '<a href="index.html">Home</a><span>›</span>' +
+      (parent ? '<a href="' + parent.href + '">' + esc(parent.name) + "</a><span>›</span>" : "") + esc(label);
     main.insertBefore(crumb, main.firstChild);
   }
 
@@ -145,6 +155,12 @@
       });
       [["Quick reference", "reference.html", "Ground rules, data levels, approved tools, printable"], ["Move to a company account", "migration.html", "Personal ChatGPT Claude account migration plan"]]
         .forEach(function (r) { index.push({ kind: "Resource", title: r[0], sub: "", href: r[1], text: (r[0] + " " + r[2]).toLowerCase() }); });
+      TOOLS.forEach(function (t) {
+        index.push({ kind: "Tool", title: t.name, sub: t.status || "", href: t.href, text: (t.name + " " + plain(t.blurb)).toLowerCase() });
+        (t.guides || []).forEach(function (g) {
+          index.push({ kind: "Guide", title: g.title, sub: t.name, href: g.href, text: (g.title + " " + t.name + " " + plain(g.desc)).toLowerCase() });
+        });
+      });
     }
     function run() {
       var q = input.value.trim().toLowerCase();
@@ -384,8 +400,8 @@
       '<section class="panel-sec" id="core"><div class="sec-head"><h2>Core training</h2><span class="muted">Required basics. Take these in order.</span></div>' +
       '<div class="cards">' + core.map(function (c, n) { return courseCard(c, n + 1); }).join("") + "</div></section>" +
       '<section class="panel-sec" id="tool"><div class="sec-head"><h2>Tool training</h2><span class="muted">How to use specific approved tools.</span></div>' +
-      (tool.length ? '<div class="cards">' + tool.map(function (c) { return courseCard(c); }).join("") + "</div>"
-        : '<div class="empty-card">' + R.art({ icon: "tools", color: "indigo", seed: "tools-empty" }) + '<div><h3>Tool courses are on the way</h3><p>Courses for specific tools, like Claude Enterprise and Pronto, will show up here when they\'re published.</p></div></div>') +
+      (TOOLS.length || tool.length ? '<div class="cards">' + TOOLS.map(toolCard).join("") + tool.filter(function (c) { return !toolById(c.tool); }).map(function (c) { return courseCard(c); }).join("") + "</div>"
+        : '<div class="empty-card">' + R.art({ icon: "tools", color: "indigo", seed: "tools-empty" }) + '<div><h3>Tool courses are on the way</h3><p>Courses for specific tools will show up here when they\'re published.</p></div></div>') +
       "</section>" +
       '<section class="panel-sec"><div class="sec-head"><h2>Resources</h2></div><div class="cards">' +
         resCard("reference.html", "Quick reference", "Ground rules, data levels, and approved tools on one printable page.", "book", "blue") +
@@ -395,6 +411,45 @@
       "</div></section>";
     if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
   }
+  function toolCard(t) {
+    var n = (t.guides || []).length + (CONTENT ? published(CONTENT).filter(function (c) { return c.type === "tool" && c.tool === t.id; }).length : 0);
+    return '<a class="ccard res" href="' + t.href + '">' + R.thumb("", { icon: t.icon, color: t.color, seed: t.id },
+        '<span class="tool-mark">' + esc(t.name) + "</span>") +
+      '<div class="ccard-body"><span class="kind">Tool · ' + (n ? n + " training" + (n === 1 ? "" : "s") : "Trainings coming soon") + "</span><h3>" + esc(t.name) + "</h3><p>" + esc(t.status || "") + "</p></div></a>";
+  }
+
+  // ---------- Tool page (ai/<tool>/) ----------
+  function renderTool(data) {
+    var t = toolById(toolId), main = document.querySelector("main");
+    if (!t) { main.insertAdjacentHTML("beforeend", '<div class="page-head"><h1>Tool not found</h1><p class="lede"><a href="index.html">Back to Home</a>.</p></div>'); return; }
+    document.title = t.name + " · AI Training";
+    var courses = data ? published(data).filter(function (c) { return c.type === "tool" && c.tool === t.id; }) : [];
+    var guides = t.guides || [], coming = t.coming || [];
+    function guideCard(g) {
+      return '<a class="ccard" href="' + g.href + '">' + R.thumb(g.image ? R.photoUrl(g.image, 640, 360) : "", { icon: g.icon || t.icon, color: g.color || t.color, seed: g.title },
+          (g.tag ? '<span class="badge-on">' + esc(g.tag) + "</span>" : "") + (g.minutes ? '<span class="dur-badge">' + g.minutes + "m</span>" : "")) +
+        '<div class="ccard-body"><span class="kind">Guide</span><h3>' + esc(g.title) + "</h3><p>" + esc(g.desc || "") + "</p></div></a>";
+    }
+    function soonCard(x) {
+      return '<div class="ccard soon">' + R.thumb("", { icon: t.icon, color: "slate", seed: x.title }, '<span class="badge-on">Coming soon</span>') +
+        '<div class="ccard-body"><span class="kind">Training</span><h3>' + esc(x.title) + "</h3><p>" + esc(x.desc || "") + "</p></div></div>";
+    }
+    var live = guides.map(guideCard).join("") + courses.map(function (c) { return courseCard(c); }).join("");
+    main.insertAdjacentHTML("beforeend",
+      '<div class="page-head with-art"><div><p class="eyebrow">Tool training</p><h1>' + esc(t.name) + "</h1>" +
+        (t.status ? '<p class="tool-status"><span class="pill ok">' + esc(t.status) + "</span></p>" : "") +
+        '<p class="lede">' + esc(t.blurb || "") + "</p></div>" +
+        '<div class="head-art">' + R.thumb("", { icon: t.icon, color: t.color, seed: t.id }) + "</div></div>" +
+      '<section class="panel-sec"><div class="sec-head"><h2>Trainings and guides</h2><span class="muted">' +
+        (live ? "Start with the first one." : "Trainings for " + esc(t.name) + " are being built.") + "</span></div>" +
+        (live ? '<div class="cards">' + live + "</div>" : '<div class="empty-card">' + R.art({ icon: t.icon, color: t.color, seed: t.id + "-empty" }) +
+          '<div><h3>Nothing here yet</h3><p>The first ' + esc(t.name) + " trainings are on the way. Questions in the meantime? Use <b>Ask a question</b>.</p></div></div>") +
+      "</section>" +
+      (coming.length ? '<section class="panel-sec"><div class="sec-head"><h2>Coming soon</h2><span class="muted">Planned trainings.</span></div><div class="cards">' +
+        coming.map(soonCard).join("") + "</div></section>" : ""));
+    breadcrumb(t.name);
+  }
+
   function resCard(href, title, text, ic, color, photo) {
     return '<a class="ccard res" href="' + href + '"' + (href === discloseHref ? discloseAttrs : "") + ">" + R.thumb(photo || "", { icon: ic, color: color, seed: title }) +
       '<div class="ccard-body"><span class="kind">Resource</span><h3>' + esc(title) + "</h3><p>" + esc(text) + "</p></div></a>";
@@ -406,6 +461,9 @@
     if (!head) return;
     var a = head.getAttribute("data-art").split(":");
     head.classList.add("with-art");
+    var text = document.createElement("div");
+    while (head.firstChild) text.appendChild(head.firstChild);
+    head.appendChild(text);
     head.insertAdjacentHTML("beforeend", '<div class="head-art">' + R.thumb(R.photoUrl(head.getAttribute("data-photo") || "", 800, 450), { icon: a[0], color: a[1], seed: a[0] }) + "</div>");
   }
 
@@ -427,5 +485,6 @@
   var labels = { ref: "Quick reference", mig: "Move to a company account" };
   if (page === "course") getContent().then(renderCourse).catch(loadError);
   else if (page === "home") getContent().then(renderHome).then(function () { wire(document); }).catch(loadError);
-  else { decorateStatic(); breadcrumb(labels[page] || document.title); wire(document); }
+  else if (page === "tool") getContent().then(renderTool, function () { renderTool(null); });
+  else { decorateStatic(); breadcrumb(document.body.getAttribute("data-crumb") || labels[page] || document.title); wire(document); }
 })();

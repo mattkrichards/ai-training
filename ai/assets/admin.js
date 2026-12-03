@@ -404,6 +404,8 @@
         '<button class="btn btn-sm" data-act="dup-course">Duplicate</button><button class="btn btn-sm" data-act="del-course">Delete</button></div></div>' +
         '<div class="panel"><h3>Basics</h3>' + fText("Course title", "title") +
         '<div class="row c2">' + fSeg("Course type", "type", [["core", "Core training"], ["tool", "Tool training"]]) + fSeg("Status", "status", [["draft", "Draft"], ["published", "Published"]]) + "</div>" +
+        (c.type === "tool" && (C.tools || []).length ? fSeg("Which tool", "tool", (C.tools || []).map(function (t) { return [t.id, t.name]; }).concat([["", "Other"]])) +
+          '<div class="hint" style="margin:-4px 0 12px">The course is listed on that tool\'s page (for example ai/claude/). "Other" lists it under Tool training on the home page.</div>' : "") +
         '<div class="hint" style="margin:-4px 0 12px">Core courses are the required basics, shown in order. Tool courses teach a specific approved tool (for example Claude or Pronto). Drafts are hidden from employees.</div>' +
         '<div class="row c2">' + fText("Who it's for", "audience", { ph: "e.g. All employees, Inside sales" }) + fCheck("Required training", "required") + "</div>" +
         fText("Course ID (used in the web address)", "id", { ro: c.status !== "draft", hint: c.status !== "draft" ? "Locked because the course is published; changing it would break links and saved progress." : "Lowercase letters, numbers, and dashes. Set it before you publish." }) +
