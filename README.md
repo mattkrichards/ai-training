@@ -19,10 +19,26 @@ Static site (plain HTML/CSS/JS, no build step) for the two required AI trainings
 | `ai/content/trainings.json` | All course content (edited through the Training Creator) |
 | `ai/content/images/` | Images uploaded in the Training Creator |
 | `ai/reference.html` | One-page quick reference (prints cleanly) |
-| `ai/migration.html` | Migration plan: moving personal AI accounts into company accounts |
+| `ai/migration.html` | Migration plan: moving personal AI accounts into company accounts (links to the Claude walkthrough) |
 | `ai/training-1.html`, `training-2.html` | Old links; they forward to the course player |
 | `ai/assets/config.js` | Disclosure form link, contacts, and Training Creator repo settings |
 | `forms/` | Word file for Microsoft Forms Quick Import (disclosure form) |
+
+## Tool sections (`/ai/claude/`, `/ai/copilot/`)
+
+Each approved AI tool has its own page in the AI Training site, with a link under **Tools** in the left menu and a card in **Tool training** on the home page.
+
+| Path | What it is |
+| --- | --- |
+| `ai/claude/` | Claude page: guides, Claude tool courses, and "Coming soon" placeholders |
+| `ai/claude/move-account.html` | Walkthrough: moving an existing Claude account (work email, personal email, or new) onto the Richards Supply Claude Team. Link straight to a path with `?path=work`, `?path=personal` or `?path=new` |
+| `ai/copilot/` | Microsoft Copilot page (placeholders for now) |
+
+**Everything on a tool page comes from `tools` in `ai/assets/config.js`**: name, approval status, blurb, `guides` (hand-built pages like the walkthrough) and `coming` (placeholder titles). Delete a `coming` line once the real training is published.
+
+**Adding a training to a tool**: in the Training Creator, make a course, set **Course type** to *Tool training*, then pick the tool under **Which tool**. Once published it shows on that tool's page.
+
+**Adding a tool**: copy a block in `tools`, then copy `ai/claude/index.html` to `ai/<id>/index.html` and change `data-tool="claude"` to the new id. Pages in these subfolders use `<base href="/ai/">`, so their links are written relative to `/ai/`.
 
 ## RX Training Library (`/rx/`)
 

@@ -179,7 +179,7 @@
     title    tile heading
     href     where the tile goes (a folder on this site like "/new-site/", or a full https:// link)
     desc     one or two sentences
-    icon     one of: graduation, book, swap, pencil, calendar, play, gauge, link  (or "rx" for the Richards Xpress icon)
+    icon     one of: graduation, book, swap, pencil, calendar, play, gauge, link, chat, sparkles  (or "rx" for the Richards Xpress icon)
     rx       true = use the Richards Xpress (black/red) look
   Tabs and tiles appear in the order listed. Link to a tab with ?tab=<id>, e.g. /?tab=rx
 */
@@ -193,6 +193,10 @@ var TABS = [
         desc: "Required AI courses for every employee, with your progress, how to use AI safely, and which data is OK to use." },
       { title: "Quick Reference", href: "/ai/reference.html", icon: "book",
         desc: "One-page summary of the AI rules: approved tools, what data is OK, and who to ask. Prints cleanly." },
+      { title: "Claude", href: "/ai/claude/", icon: "chat",
+        desc: "Claude trainings and guides, starting with how to move an existing Claude account onto the Richards Supply team." },
+      { title: "Microsoft Copilot", href: "/ai/copilot/", icon: "sparkles",
+        desc: "Copilot trainings for Outlook, Teams, Word, Excel and PowerPoint. Coming soon." },
       { title: "Move to a Company Account", href: "/ai/migration.html", icon: "swap",
         desc: "How to move your work from a personal AI account into your Richards Supply company account." },
       { title: "Training Creator", href: "/ai/admin.html", icon: "pencil",
@@ -229,7 +233,9 @@ var ICONS = {
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
   gauge: '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'
 };
 var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
