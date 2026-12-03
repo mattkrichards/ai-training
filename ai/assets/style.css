@@ -433,3 +433,21 @@ body:not(.has-sidebar) footer.site { margin: 0 auto; }
 @media (max-width: 960px) { .chooser, .opt-grid { grid-template-columns: 1fr; } }
 @media print { .js .path { display: block !important; } .chooser { display: none; } }
 .path { scroll-margin-top: calc(var(--header) + 16px); }
+.path { counter-reset: step; }
+.steps { counter-reset: none; }
+.part-head { margin: 28px 0 0; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+.part-head span { background: var(--charcoal); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; letter-spacing: .3px; }
+.part-note { margin: 6px 0 0; font-size: 15px; }
+.prompt { position: relative; background: #1f2328; border-radius: 8px; margin: 10px 0; }
+.prompt pre { margin: 0; padding: 16px 18px; padding-right: 130px; color: #e8eaed; font: 14px/1.55 Consolas, "SFMono-Regular", Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+.prompt .copy { position: absolute; top: 10px; right: 10px; background: #fff; }
+.art-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.art-examples span { background: #fff4e8; border: 1px solid #f3d3ad; color: #8a4b0f; font-size: 13.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.why-card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: var(--radius); padding: 14px 16px; }
+.why-card .tag { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.why-card h4 { margin: 2px 0 4px; font-size: 16px; }
+.why-card p { margin: 0; font-size: 14.5px; }
+@media (max-width: 960px) { .why { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .why { grid-template-columns: 1fr; } .prompt pre { padding-right: 18px; padding-top: 50px; } }
+@media print { .prompt { background: #fff; border: 1px solid var(--line); } .prompt pre { color: var(--ink); } .prompt .copy { display: none; } }
