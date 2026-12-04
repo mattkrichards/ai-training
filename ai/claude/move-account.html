@@ -7,7 +7,7 @@
 <base href="/ai/">
 <title>Move your Claude account · AI Training</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b31b1b'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-style='italic' font-size='15' fill='white' text-anchor='middle'%3ERS%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.className += " js";</script>
 </head>
@@ -269,21 +269,82 @@ Then list every file in this project by name so I know what to upload again. Put
   </section>
 
 </main>
-<script src="assets/config.js?v=12"></script>
-<script src="assets/render.js?v=12"></script>
-<script src="assets/app.js?v=12"></script>
+<script src="assets/config.js?v=13"></script>
+<script src="assets/render.js?v=13"></script>
+<script src="assets/app.js?v=13"></script>
 <script>
+// Wizard: turns each path's numbered steps into one-step-at-a-time screens with Back / Next.
+// The steps stay plain HTML above, so editing a step means editing its <div class="step">.
+var wizards = {};
+(function () {
+  document.querySelectorAll(".path").forEach(function (path) {
+    var steps = [], part = null, note = null, first = null;
+    Array.prototype.slice.call(path.children).forEach(function (el) {
+      if (el.classList.contains("part-head")) { part = el; note = null; first = first || el; el.style.display = "none"; }
+      else if (el.classList.contains("part-note")) { note = el; el.style.display = "none"; }
+      else if (el.classList.contains("steps")) {
+        first = first || el;
+        el.querySelectorAll(".step").forEach(function (st) {
+          steps.push({ el: st, part: part ? part.innerHTML : "", note: note ? note.innerHTML : "", title: st.querySelector("h4").textContent });
+        });
+      }
+    });
+    if (!steps.length) return;
+    var w = document.createElement("div");
+    w.className = "wizard";
+    w.innerHTML = '<div class="wiz-top"><div class="wiz-count"></div><div class="wiz-dots" role="tablist"></div></div>' +
+      '<div class="wiz-bar"><span></span></div><div class="wiz-part"></div><div class="wiz-body steps"></div>' +
+      '<div class="wiz-nav"><button type="button" class="btn wiz-back">← Back</button><button type="button" class="btn btn-red wiz-next">Next →</button></div>';
+    first.parentNode.insertBefore(w, first);
+    var body = w.querySelector(".wiz-body");
+    steps.forEach(function (x, i) { x.el.setAttribute("data-n", i + 1); body.appendChild(x.el); });
+    path.querySelectorAll(".steps:not(.wiz-body)").forEach(function (el) { el.remove(); });
+    var dots = w.querySelector(".wiz-dots");
+    dots.innerHTML = steps.map(function (x, i) { return '<button type="button" class="wiz-dot" title="' + (i + 1) + ". " + x.title.replace(/"/g, "&quot;") + '" aria-label="Step ' + (i + 1) + '"></button>'; }).join("");
+    var cur = 0, done = document.createElement("div");
+    done.className = "step wiz-done";
+    done.innerHTML = '<h4>You\'re all set</h4><p>That\'s every step. Questions? Use <b>Ask a question</b> at the top of the page, or check the questions below.</p>';
+    body.appendChild(done);
+    function go(i, scroll) {
+      cur = Math.max(0, Math.min(steps.length, i));
+      var fin = cur === steps.length;
+      steps.forEach(function (x, j) { x.el.classList.toggle("on", j === cur); });
+      done.classList.toggle("on", fin);
+      dots.querySelectorAll(".wiz-dot").forEach(function (d, j) { d.classList.toggle("on", j === cur); d.classList.toggle("past", j < cur); });
+      w.querySelector(".wiz-count").textContent = fin ? "Done" : "Step " + (cur + 1) + " of " + steps.length;
+      w.querySelector(".wiz-bar span").style.width = (fin ? 100 : (cur + 1) / steps.length * 100) + "%";
+      var x = steps[Math.min(cur, steps.length - 1)];
+      w.querySelector(".wiz-part").innerHTML = fin ? "" : (x.part ? '<div class="part-head">' + x.part + "</div>" : "") + (x.note ? '<p class="part-note">' + x.note + "</p>" : "");
+      var back = w.querySelector(".wiz-back"), next = w.querySelector(".wiz-next");
+      back.disabled = cur === 0;
+      next.style.visibility = fin ? "hidden" : "";
+      next.textContent = cur === steps.length - 1 ? "Finish ✓" : "Next →";
+      if (history.replaceState && path.classList.contains("on")) history.replaceState(null, "", location.pathname + "?path=" + path.id + (cur ? "&step=" + (cur + 1) : ""));
+      if (scroll) w.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    w.querySelector(".wiz-back").addEventListener("click", function () { go(cur - 1, true); });
+    w.querySelector(".wiz-next").addEventListener("click", function () { go(cur + 1, true); });
+    dots.querySelectorAll(".wiz-dot").forEach(function (d, j) { d.addEventListener("click", function () { go(j, true); }); });
+    w.addEventListener("keydown", function (e) {
+      if (e.target.closest("pre, input, textarea")) return;
+      if (e.key === "ArrowRight") go(cur + 1, true); else if (e.key === "ArrowLeft") go(cur - 1, true);
+    });
+    wizards[path.id] = go;
+    go(0, false);
+  });
+})();
 (function () {
   var choices = document.querySelectorAll(".choice"), paths = document.querySelectorAll(".path");
-  function show(id, scroll) {
+  function show(id, scroll, step) {
     choices.forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-path") === id ? "true" : "false"); });
     paths.forEach(function (p) { p.classList.toggle("on", p.id === id); });
     if (history.replaceState) history.replaceState(null, "", location.pathname + "?path=" + id);
+    if (wizards[id]) wizards[id](step || 0, false);
     if (scroll) document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
   }
   choices.forEach(function (c) { c.addEventListener("click", function () { show(c.getAttribute("data-path"), true); }); });
   var start = new URLSearchParams(location.search).get("path");
-  if (start && document.getElementById(start)) show(start, false);
+  if (start && document.getElementById(start)) show(start, false, (parseInt(new URLSearchParams(location.search).get("step"), 10) || 1) - 1);
   document.querySelectorAll(".prompt .copy").forEach(function (b) {
     b.addEventListener("click", function () {
       var text = b.parentNode.querySelector("pre").textContent, done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy prompt"; }, 2000); };
