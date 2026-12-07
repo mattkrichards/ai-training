@@ -451,3 +451,26 @@ body:not(.has-sidebar) footer.site { margin: 0 auto; }
 @media (max-width: 960px) { .why { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .why { grid-template-columns: 1fr; } .prompt pre { padding-right: 18px; padding-top: 50px; } }
 @media print { .prompt { background: #fff; border: 1px solid var(--line); } .prompt pre { color: var(--ink); } .prompt .copy { display: none; } }
+
+/* ---------- Step wizard (walkthrough pages) ---------- */
+.step[data-n]::before { content: attr(data-n); counter-increment: none; }
+.wizard { margin-top: 18px; background: #f7f8f9; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; scroll-margin-top: calc(var(--header) + 16px); }
+.wiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wiz-count { font-weight: 700; color: var(--ink); font-size: 15px; }
+.wiz-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.wiz-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #c3c9cf; background: #fff; padding: 0; cursor: pointer; }
+.wiz-dot.past { background: var(--red); border-color: var(--red); opacity: .45; }
+.wiz-dot.on { background: var(--red); border-color: var(--red); transform: scale(1.25); }
+.wiz-bar { height: 5px; background: #e3e6e9; border-radius: 99px; margin: 12px 0 4px; overflow: hidden; }
+.wiz-bar span { display: block; height: 100%; background: var(--red); border-radius: 99px; transition: width .25s; }
+.wiz-part .part-head { margin-top: 14px; }
+.wiz-body { margin-top: 14px; }
+.wiz-body .step { display: none; min-height: 140px; }
+.wiz-body .step.on { display: block; animation: wizIn .2s ease; }
+.wiz-done { padding-left: 20px !important; text-align: center; }
+.wiz-done::before { display: none; }
+.wiz-done h4 { font-size: 20px; }
+.wiz-nav { display: flex; justify-content: space-between; margin-top: 14px; }
+.wiz-nav .btn[disabled] { opacity: .4; cursor: default; }
+@keyframes wizIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@media print { .wiz-body .step { display: block !important; } .wiz-top, .wiz-bar, .wiz-nav, .wiz-done { display: none !important; } }
