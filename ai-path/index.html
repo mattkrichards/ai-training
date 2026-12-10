@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#232427">
+<title>AI Starting Point · Richards Supply</title>
+<meta name="description" content="A five-minute assessment that matches Richards Supply employees to the AI tools to start with, with links to the training for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="path.css?v=1">
+<link rel="icon" href="https://www.richardssupply.com/favicon.ico" sizes="any">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a href="/?tab=ai" aria-label="Richards Supply Hub home"><img src="/brand/richards-supply/rs-logo-horizontal-dark.png" alt="Richards Supply Company" width="220" height="34"></a>
+    <span class="tag">AI Starting Point</span>
+  </div>
+  <div class="progress" id="progress" hidden>
+    <div class="progress-in">
+      <span class="progress-label" id="progressLabel"></span>
+      <div class="bar" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<div class="actionbar" id="actionbar" hidden>
+  <div class="ab-in">
+    <button class="btn btn-ghost" id="back" type="button">Back</button>
+    <span class="ab-step" id="abStep"></span>
+    <button class="btn btn-red" id="next" type="button">Next</button>
+  </div>
+</div>
+
+<footer class="site" id="footer">
+  <div class="foot-in">
+    <span>Richards Supply Company · Waco · Temple · Fort Worth</span>
+    <span id="footHelp"></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="max-width:720px;margin:24px auto;padding:0 16px">This assessment needs JavaScript. You can go straight to the <a href="/ai/">AI Training site</a>.</p></noscript>
+<script src="path.js?v=1"></script>
+</body>
+</html>

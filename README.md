@@ -33,12 +33,39 @@ Each approved AI tool has its own page in the AI Training site, with a link unde
 | `ai/claude/` | Claude page: guides, Claude tool courses, and "Coming soon" placeholders |
 | `ai/claude/move-account.html` | Walkthrough: moving an existing Claude account (work email, personal email, or new) onto the Richards Supply Claude Team. Link straight to a path with `?path=work`, `?path=personal` or `?path=new` |
 | `ai/copilot/` | Microsoft Copilot page (placeholders for now) |
+| `ai/pronto/` | Pronto (Proton CRM AI) page (placeholders for now) |
+| `ai/retool/` | Retool AI page (placeholders for now) |
 
 **Everything on a tool page comes from `tools` in `ai/assets/config.js`**: name, approval status, blurb, `guides` (hand-built pages like the walkthrough) and `coming` (placeholder titles). Delete a `coming` line once the real training is published.
 
 **Adding a training to a tool**: in the Training Creator, make a course, set **Course type** to *Tool training*, then pick the tool under **Which tool**. Once published it shows on that tool's page.
 
 **Adding a tool**: copy a block in `tools`, then copy `ai/claude/index.html` to `ai/<id>/index.html` and change `data-tool="claude"` to the new id. Pages in these subfolders use `<base href="/ai/">`, so their links are written relative to `/ai/`.
+
+## AI Starting Point (`/ai-path/`)
+
+Live at **https://hub.richardssupply.com/ai-path/**. A five-minute, one-question-per-screen assessment (13–14 questions) that matches each employee to the AI tools to start with and links to the training for each. Tile under the **AI** tab on the hub; linked from the AI Training home page (hero button, Resources card) and the left menu ("Find your starting point").
+
+| File | What it is |
+| --- | --- |
+| `ai-path/index.html` | Page shell: RS header with progress bar, bottom Back/Next bar |
+| `ai-path/path.js` | **`CONFIG` at the top**: `SUBMIT_ENDPOINT`, IT contact, score cutoffs, level names and lines, gate answers, and all tool data (names, descriptions, training links, examples by department and by goal, first steps, "next unlock" copy). Questions are in `QUESTIONS` just below |
+| `ai-path/path.css` | Styling (same RS look as the hub landing page) |
+
+**Tools and gates** (enforced in `evaluate()`, not just copy):
+- **Microsoft Copilot**: always recommended.
+- **Pronto**: only if Q4 (Proton to work customer accounts) is Daily or Weekly (`gates.protonUse`).
+- **Claude Team**: only if Q10 is "Yes, and I use them at least weekly" **and** Q11 includes a Claude artifact, Claude project, agent, custom GPT or Copilot agent. "Tried once", "a few things", or wanting to build shows it as a **Next unlock** instead.
+- **Retool AI**: only if role level is Manager, Director or Executive **and** Q12 is "I build small changes" or "I build and own apps". Otherwise hidden, except a manager+ who picked "Building a tool for my team" sees it as a Next unlock.
+- Primary = the most advanced tool they qualify for (Retool AI → Claude Team → Pronto → Copilot); the rest are "Also in your toolkit".
+
+**Score and level**: AI readiness 0–100 is the average of Q8, Q9, Q10 and Q13 ("Not sure" counts as the low end). Below 35 → Launch, 35–64 → Accelerate, 65+ → Build; a manager+ who passes the Retool gate → Architect. The level only sets tone and pace; gates decide the tools.
+
+**Progress** is saved in the browser (`localStorage`, key `rs-ai-path-v1`), so a refresh doesn't lose answers. `?reset=1` clears it.
+
+**Submissions**: set `SUBMIT_ENDPOINT` in `path.js` (e.g. a Power Automate "When an HTTP request is received" URL) to POST `{submittedAt, name, email, department, roleLevel, branch, answers, score, level, primary, alsoInToolkit, nextUnlocks, recommendation}` once when someone finishes. Empty = nothing is sent.
+
+Pronto and Retool AI have placeholder tool pages (`ai/pronto/`, `ai/retool/`) driven by their entries in `ai/assets/config.js` `tools`, with "Coming soon" trainings.
 
 ## RX Training Library (`/rx/`)
 

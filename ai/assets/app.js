@@ -35,7 +35,10 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     claude: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
-    copilot: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'
+    copilot: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
+    pronto: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',
+    retool: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/>',
+    path: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'
   };
   function icon(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + "</svg>"; }
 
@@ -75,6 +78,7 @@
       '<div class="side-label">Learn</div>' +
       link("core", "index.html#core", "Core training", "core") +
       link("tool", "index.html#tool", "Tool training", "tool") +
+      (C.startingPoint ? link("path", C.startingPoint.href, "Find your starting point", "path") : "") +
       (TOOLS.length ? '<div class="side-label">Tools</div>' + TOOLS.map(function (t) {
         return link("tool-" + t.id, t.href, esc(t.name), I[t.menuIcon] ? t.menuIcon : "tool");
       }).join("") : "") +
@@ -391,7 +395,7 @@
       '<section class="hero">' +
         '<div class="hero-text"><p class="eyebrow">Richards Supply · AI Training</p><h1>Put AI to work, the Richards way.</h1>' +
         '<p class="lede">Short courses on using AI well and safely. Start with the core training, in order. ' + core.length + " courses · about " + mins + " minutes.</p>" +
-        '<div class="btn-row">' + cta + '<a class="btn" href="#core">Browse courses</a></div></div>' +
+        '<div class="btn-row">' + cta + (C.startingPoint ? '<a class="btn" href="' + C.startingPoint.href + '">' + esc(C.startingPoint.title) + "</a>" : "") + '<a class="btn" href="#core">Browse courses</a></div></div>' +
         '<div class="hero-img">' + R.thumb(R.photoUrl(C.heroImage, 900, 600), { icon: "sparkles", color: "red", seed: "hero" }) + "</div>" +
       "</section>" +
       (skills.length ? '<section class="panel-sec skills-sec"><h2>Skills you\'ll build</h2><div class="skills">' + skills.map(function (s, k) {
@@ -404,6 +408,7 @@
         : '<div class="empty-card">' + R.art({ icon: "tools", color: "indigo", seed: "tools-empty" }) + '<div><h3>Tool courses are on the way</h3><p>Courses for specific tools will show up here when they\'re published.</p></div></div>') +
       "</section>" +
       '<section class="panel-sec"><div class="sec-head"><h2>Resources</h2></div><div class="cards">' +
+        (C.startingPoint ? resCard(C.startingPoint.href, C.startingPoint.title, C.startingPoint.desc, "target", "red") : "") +
         resCard("reference.html", "Quick reference", "Ground rules, data levels, and approved tools on one printable page.", "book", "blue") +
         resCard("migration.html", "Move to a company account", "Using a personal ChatGPT or Claude account for work? Here's how to move it.", "swap", "purple", R.photoUrl("https://images.unsplash.com/photo-1768839720936-87ce3adf2d08", 640, 360)) +
         resCard(discloseHref, "Report an AI tool", "Tell us about an unapproved tool or a mistake. Good-faith reports carry no discipline.", "flag", "orange") +
