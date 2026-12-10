@@ -54,7 +54,7 @@ Live at **https://hub.richardssupply.com/ai-path/**. A five-minute, one-question
 
 **Tools and gates** (enforced in `evaluate()`, not just copy):
 - **Microsoft Copilot**: always recommended.
-- **Pronto**: only if Q4 (Proton to work customer accounts) is Daily or Weekly (`gates.protonUse`).
+- **Pronto**: only for Sales: Inside (solutions specialists), Sales: Outside (account managers, key accounts), and Store / Counter at manager level or above (store managers); everyone else isn't asked Q4. Then only if Q4 (Proton to work customer accounts) is Daily or Weekly. Set in `gates.prontoDepts`, `prontoManagerDepts`, `prontoManagerLevels`, `protonUse`.
 - **Claude Team**: only if Q10 is "Yes, and I use them at least weekly" **and** Q11 includes a Claude artifact, Claude project, agent, custom GPT or Copilot agent. "Tried once", "a few things", or wanting to build shows it as a **Next unlock** instead.
 - **Retool AI**: only if role level is Manager, Director or Executive **and** Q12 is "I build small changes" or "I build and own apps". Otherwise hidden, except a manager+ who picked "Building a tool for my team" sees it as a Next unlock.
 - Primary = the most advanced tool they qualify for (Retool AI → Claude Team → Pronto → Copilot); the rest are "Also in your toolkit".

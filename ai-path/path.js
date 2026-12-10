@@ -40,6 +40,14 @@ var CONFIG = {
 
   // Gates: which answers qualify. These are enforced in code (see evaluate()).
   gates: {
+    // Proton/Pronto is only for sales and some operations roles. Only these people are asked
+    // Q4, and only they can get Pronto:
+    //   prontoDepts: anyone in these departments (inside sales = solutions specialists,
+    //                outside sales = account managers and key accounts)
+    //   prontoManagerDepts + prontoManagerLevels: e.g. store managers (Store / Counter + manager or above)
+    prontoDepts: ["sales-inside", "sales-outside"],
+    prontoManagerDepts: ["store"],
+    prontoManagerLevels: ["manager", "director", "executive"],
     // Q4 "Do you use Proton to work customer accounts?" answers that count as yes.
     protonUse: ["daily", "weekly"],
     // Q10 answer that passes the Claude gate (built something AND uses it at least weekly).
@@ -131,10 +139,8 @@ var CONFIG = {
           "sales-outside": ["Walk into a visit knowing the account's recent orders, open quotes and recommended products",
                             "Turn quick visit notes into a call note and follow-up tasks",
                             "Ask which of your accounts have slowed down this quarter"],
-          "store":         ["Look up a walk-in contractor's account and suggest add-on items at the counter",
-                            "Spot counter accounts whose buying has dropped off"],
-          "leadership":    ["Get a quick read on an account before a customer meeting",
-                            "Ask where the pipeline stands for a branch or rep"]
+          "store":         ["Spot counter accounts whose buying has dropped off, and who to call first",
+                            "Look up a contractor's account and suggest add-on items before they come in"],
         },
         goal: {
           "calls":     "Prep for a customer call in 30 seconds with account history and recommendations",
@@ -260,8 +266,8 @@ var QUESTIONS = [
     title: "Which department are you in?",
     why: "Your department decides which examples you'll see in your results.",
     options: [
-      { v: "sales-inside", label: "Sales: Inside" },
-      { v: "sales-outside", label: "Sales: Outside" },
+      { v: "sales-inside", label: "Sales: Inside", sub: "Solutions specialists" },
+      { v: "sales-outside", label: "Sales: Outside", sub: "Account managers, key accounts" },
       { v: "store", label: "Store / Counter" },
       { v: "warehouse", label: "Warehouse / Delivery" },
       { v: "purchasing", label: "Purchasing" },
@@ -291,7 +297,8 @@ var QUESTIONS = [
     ] },
   { id: "proton", section: "A", type: "single",
     title: "Do you use Proton to work customer accounts?",
-    why: "Pronto, Proton's AI, is for people who work customer accounts in the CRM.",
+    why: "Pronto, Proton's AI, is for sales and store managers who work customer accounts in the CRM.",
+    showIf: function (a) { return prontoEligible(a); },
     options: [
       { v: "daily", label: "Daily" },
       { v: "weekly", label: "Weekly" },
@@ -411,6 +418,12 @@ var QUESTIONS = [
 function has(list, v) { return (list || []).indexOf(v) >= 0; }
 function arr(v) { return Array.isArray(v) ? v : []; }
 
+// Sales roles and store managers: the only people who can use Proton / Pronto.
+function prontoEligible(a) {
+  var G = CONFIG.gates;
+  return has(G.prontoDepts, a.dept) || (has(G.prontoManagerDepts, a.dept) && has(G.prontoManagerLevels, a.level));
+}
+
 function visibleQuestions(a) {
   return QUESTIONS.filter(function (q) { return !q.showIf || q.showIf(a || {}); });
 }
@@ -431,7 +444,7 @@ function gates(a) {
   var builtKinds = arr(a.kinds).some(function (k) { return has(G.claudeKinds, k); });
   return {
     copilot: true,                                            // always
-    pronto: has(G.protonUse, a.proton),                       // works accounts in Proton
+    pronto: prontoEligible(a) && has(G.protonUse, a.proton),  // sales/store manager AND works accounts in Proton
     claude: has(G.claudeBuilt, a.built) && builtKinds,        // built their own AND weekly
     retool: manager && has(G.retoolBuild, a.retool),          // manager+ AND builds/maintains
     _manager: manager,

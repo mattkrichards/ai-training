@@ -65,7 +65,7 @@ window.RS_CONFIG = {
     {
       id: "pronto", name: "Pronto", href: "pronto/", icon: "people", color: "teal", menuIcon: "pronto",
       status: "Approved · Inside Proton CRM",
-      blurb: "Pronto is the AI chatbot and agent service inside Proton, our CRM. It's for anyone who works customer accounts in Proton (inside sales, outside sales and store managers): prep for calls with account history and recommendations, capture call notes, and draft follow-ups without leaving the account. Training coming soon.",
+      blurb: "Pronto is the AI chatbot and agent service inside Proton, our CRM. It's for people in sales and store managers who work customer accounts in Proton: inside sales (solutions specialists), outside sales (account managers and key accounts) and store managers. Use it to prep for calls with account history and recommendations, capture call notes, and draft follow-ups without leaving the account. Training coming soon.",
       guides: [],
       coming: [
         { title: "Getting started with Pronto", desc: "Where Pronto lives in Proton and what it can see about an account." },
