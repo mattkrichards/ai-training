@@ -61,8 +61,34 @@ window.RS_CONFIG = {
         { title: "Writing good prompts", desc: "How to ask so you get a useful answer the first time." },
         { title: "What Copilot can see", desc: "How Copilot uses your files and email, and which data is OK to use." }
       ]
+    },
+    {
+      id: "pronto", name: "Pronto", href: "pronto/", icon: "people", color: "teal", menuIcon: "pronto",
+      status: "Approved · Inside Proton CRM",
+      blurb: "Pronto is the AI chatbot and agent service inside Proton, our CRM. It's for people in sales and store managers who work customer accounts in Proton: inside sales (solutions specialists), outside sales (account managers and key accounts) and store managers. Use it to prep for calls with account history and recommendations, capture call notes, and draft follow-ups without leaving the account. Training coming soon.",
+      guides: [],
+      coming: [
+        { title: "Getting started with Pronto", desc: "Where Pronto lives in Proton and what it can see about an account." },
+        { title: "Prep for a call in 30 seconds", desc: "Ask Pronto for account history, open quotes and recommendations before you dial." },
+        { title: "Call notes and follow-ups", desc: "Turn quick notes into a call note and a follow-up email you can edit and send." },
+        { title: "Using recommendations well", desc: "How to check Pronto's product recommendations against what you know about the customer." }
+      ]
+    },
+    {
+      id: "retool", name: "Retool AI", href: "retool/", icon: "gear", color: "indigo", menuIcon: "retool",
+      status: "Approved · Managers who build department apps",
+      blurb: "Retool AI adds AI to the Retool apps we build on P21 data. It's for managers and above who build or maintain Retool apps for their own department: draft queries and components faster, and add AI actions like summarize, classify and draft to apps and workflows. Training coming soon.",
+      guides: [],
+      coming: [
+        { title: "Getting started with Retool AI", desc: "What Retool AI can do in the apps you own, and who has builder access." },
+        { title: "Drafting queries and components", desc: "Use Retool AI to build screens faster, then check its work against real records." },
+        { title: "Adding AI actions to workflows", desc: "Summarize, classify and draft steps on P21 data, and which data is OK to use." },
+        { title: "Review before you publish", desc: "Testing in a development copy and reviewing with IT before your team sees it." }
+      ]
     }
   ],
+  // "Find your AI starting point" assessment (/ai-path/), linked from the home page and left menu.
+  startingPoint: { href: "/ai-path/", title: "Find your AI starting point", desc: "Five minutes, a few questions: which AI tool to start with for your job, and where to train." },
   // Training creator (admin.html): where course content is saved.
   admin: {
     owner: "mattkrichards",

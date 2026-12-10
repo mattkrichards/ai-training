@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Richards Supply Hub</title>
-<meta name="description" content="Start page for Richards Supply's internal sites: AI Training, MeetingRunner, the RX Training Library and the RX Performance Diagnostic.">
+<meta name="description" content="Start page for Richards Supply's internal sites: AI Training, the AI Starting Point assessment, MeetingRunner, the RX Training Library and the RX Performance Diagnostic.">
 <script>
   // Old links like hub.richardssupply.com/#section pointed at the AI Training site; keep them working.
   if (location.hash && location.hash.length > 1) location.replace('/ai/' + location.hash);
@@ -179,7 +179,7 @@
     title    tile heading
     href     where the tile goes (a folder on this site like "/new-site/", or a full https:// link)
     desc     one or two sentences
-    icon     one of: graduation, book, swap, pencil, calendar, play, gauge, link, chat, sparkles  (or "rx" for the Richards Xpress icon)
+    icon     one of: graduation, book, swap, pencil, calendar, play, gauge, link, chat, sparkles, target  (or "rx" for the Richards Xpress icon)
     rx       true = use the Richards Xpress (black/red) look
   Tabs and tiles appear in the order listed. Link to a tab with ?tab=<id>, e.g. /?tab=rx
 */
@@ -191,6 +191,8 @@ var TABS = [
     tiles: [
       { title: "AI Training", href: "/ai/", icon: "graduation",
         desc: "Required AI courses for every employee, with your progress, how to use AI safely, and which data is OK to use." },
+      { title: "AI Starting Point", href: "/ai-path/", icon: "target",
+        desc: "A five-minute assessment that tells you which AI tool to start with for your job, with your first steps and links to the training." },
       { title: "Quick Reference", href: "/ai/reference.html", icon: "book",
         desc: "One-page summary of the AI rules: approved tools, what data is OK, and who to ask. Prints cleanly." },
       { title: "Claude", href: "/ai/claude/", icon: "chat",
@@ -235,7 +237,8 @@ var ICONS = {
   gauge: '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
-  sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'
+  sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'
 };
 var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -319,6 +322,7 @@ select(start || TABS[0].id);
   <div style="max-width:1120px;margin:0 auto;padding:0 24px 40px">
     <ul>
       <li><a href="/ai/">AI Training</a></li>
+      <li><a href="/ai-path/">AI Starting Point</a></li>
       <li><a href="/rx/">RX Training Library</a></li>
       <li><a href="/rx-fit/">RX Performance Diagnostic</a></li>
       <li><a href="/meeting-runner/">MeetingRunner</a></li>
