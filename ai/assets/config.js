@@ -40,7 +40,9 @@ window.RS_CONFIG = {
       blurb: "Claude is our company AI assistant for writing, research, analysis and building documents. Your account is on the Richards Supply Claude Team workspace, signed in with your work email.",
       guides: [
         { title: "Move your existing Claude account", href: "claude/move-account.html", icon: "swap", color: "orange", minutes: 5, tag: "Start here",
-          desc: "Already use Claude on your work email or a personal email? Here are your options and the steps to join the Richards Supply team." }
+          desc: "Already use Claude on your work email or a personal email? Here are your options and the steps to join the Richards Supply team." },
+        { title: "Move from ChatGPT to Claude", href: "claude/chatgpt.html", icon: "swap", color: "orange", minutes: 15,
+          desc: "Used ChatGPT for work? Answer a few questions and bring over what it knows about you, your GPTs, projects and work in progress." }
       ],
       coming: [
         { title: "Getting started with Claude", desc: "Signing in, your first chat, and what Claude is good at." },

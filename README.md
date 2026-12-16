@@ -32,6 +32,7 @@ Each approved AI tool has its own page in the AI Training site, with a link unde
 | --- | --- |
 | `ai/claude/` | Claude page: guides, Claude tool courses, and "Coming soon" placeholders |
 | `ai/claude/move-account.html` | Walkthrough: moving an existing Claude account (work email, personal email, or new) onto the Richards Supply Claude Team. Link straight to a path with `?path=work`, `?path=personal` or `?path=new` |
+| `ai/claude/chatgpt.html` | Walkthrough: moving from a personal ChatGPT account to Claude. Asks yes/no questions (custom instructions, custom GPTs, projects, work in progress, connected apps) and only shows the steps that apply. Screens are `<section class="scr">` blocks; answer buttons use `data-go`, steps use `data-next`. Link straight to a screen with `?s=<id>` |
 | `ai/copilot/` | Microsoft Copilot page (placeholders for now) |
 | `ai/pronto/` | Pronto (Proton CRM AI) page (placeholders for now) |
 | `ai/retool/` | Retool AI page (placeholders for now) |
