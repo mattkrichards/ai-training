@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- All links on this page are relative to /ai/. -->
+<base href="/ai/">
+<title>Move from ChatGPT to Claude · AI Training</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b31b1b'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-style='italic' font-size='15' fill='white' text-anchor='middle'%3ERS%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.className += " js";</script>
+<style>
+  /* Page-only styles for the question-and-answer flow. */
+  .flow { margin-top: 18px; background: #f7f8f9; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; scroll-margin-top: calc(var(--header) + 16px); }
+  .flow-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+  .flow-top b { color: var(--ink); font-size: 15px; }
+  .flow-bar { height: 5px; background: #e3e6e9; border-radius: 99px; margin: 12px 0 16px; overflow: hidden; }
+  .flow-bar span { display: block; height: 100%; width: 0; background: var(--red); border-radius: 99px; transition: width .25s; }
+  .js .scr { display: none; }
+  .js .scr.on { display: block; animation: scrIn .2s ease; }
+  @keyframes scrIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .scr { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+  .scr h3 { font-size: 21px; margin: 0 0 6px; color: var(--ink); }
+  .scr p, .scr li { font-size: 15px; }
+  .scr ol, .scr ul { margin: 8px 0 0; padding-left: 20px; }
+  .scr li { margin: 5px 0; }
+  .scr .how { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .answers { display: grid; gap: 10px; margin-top: 16px; }
+  .answers .choice { flex-direction: row; align-items: center; gap: 12px; padding: 14px 18px; }
+  .answers .choice b { font-size: 16px; }
+  .answers .choice span:last-child { margin-left: auto; font-size: 14px; }
+  .kind { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+  .flow-nav { display: flex; justify-content: space-between; margin-top: 14px; }
+  .flow-nav .btn[disabled] { visibility: hidden; }
+  .scr details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .scr summary { cursor: pointer; font-weight: 600; color: var(--ink); font-size: 15px; }
+  .done-list { list-style: none; padding: 0 !important; }
+  .done-list li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 8px; }
+  @media print { .js .scr { display: block; margin-bottom: 12px; } .answers, .flow-nav, .flow-top, .flow-bar { display: none; } }
+</style>
+</head>
+<body data-page="guide" data-tool="claude" data-crumb="Move from ChatGPT to Claude">
+<main>
+
+  <div class="page-head" data-art="swap:orange">
+    <p class="eyebrow">Claude · Guide</p>
+    <h1>Move from ChatGPT to Claude</h1>
+    <p class="lede">Bring what ChatGPT knows about you and your work into your Richards Supply Claude account. Answer a few quick questions and you'll only see the steps that apply to you. Plan on 15–30 minutes, on a computer, with ChatGPT and Claude open in two browser tabs.</p>
+  </div>
+
+  <!--
+    How this page works
+    - Each screen is a <section class="scr"> with a data-id.
+    - Question screens: each answer button has data-go="<id of the next screen>".
+    - Step screens: data-next="<id>" is where the Next button goes.
+    - data-title on a step is what shows in the "what you did" list at the end.
+    - Link straight to a screen with ?s=<id>.
+  -->
+  <div class="flow" id="flow">
+    <div class="flow-top"><b id="flow-label">Question 1</b><span id="flow-hint">Your answers decide the next step</span></div>
+    <div class="flow-bar"><span id="flow-bar"></span></div>
+
+    <!-- ===== Account ===== -->
+    <section class="scr" data-id="q-account">
+      <span class="kind">Question</span>
+      <h3>Can you sign in to Claude with your @richardssupply.com email?</h3>
+      <p class="how">Open <b>claude.ai</b> and click your name in the bottom-left corner. You should see <b>Richards Supply</b>.</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-memory"><b>Yes, I'm in</b><span>Go to the next step</span></button>
+        <button class="choice" type="button" data-go="s-account"><b>No, not yet</b><span>We'll get you set up</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-account" data-next="s-memory" data-title="Signed in to Richards Supply Claude">
+      <span class="kind">Step</span>
+      <h3>Get into your Claude account</h3>
+      <ol>
+        <li>Find the Claude invite email sent to your <b>@richardssupply.com</b> address (check junk too).</li>
+        <li>Open it on a computer and sign in with your work email on <b>claude.ai</b>.</li>
+        <li>Click your name in the bottom-left corner and check you see <b>Richards Supply</b>.</li>
+      </ol>
+      <p class="how">No invite? Use <b>Ask a question</b> at the top of the page. Already have a personal Claude account too? <a href="claude/move-account.html?path=personal">See this guide</a> after you finish here.</p>
+    </section>
+
+    <!-- ===== Memory (everyone) ===== -->
+    <section class="scr" data-id="s-memory" data-next="q-instructions" data-title="Brought over what ChatGPT knows about you">
+      <span class="kind">Step</span>
+      <h3>Bring over what ChatGPT knows about you</h3>
+      <p>Claude has a built-in import for this. It takes about 5 minutes.</p>
+      <ol>
+        <li>In Claude, go to <span class="ui">Settings → Your Claude</span> (on older screens, <span class="ui">Settings → Memory</span>) and click <span class="ui">Start import</span>.</li>
+        <li>Click <span class="ui">Copy</span> next to the prompt Claude shows you.</li>
+        <li>In ChatGPT, start a <b>new chat</b>, paste it in and send it. ChatGPT writes out everything it remembers about you.</li>
+        <li><b>Read it and delete</b> anything about your personal life, plus any passwords, account or card numbers, or Social Security numbers. This is a company account.</li>
+        <li>Paste what's left into Claude's import box and click <span class="ui">Add to memory</span>.</li>
+      </ol>
+      <p class="how">Don't see <span class="ui">Start import</span>? Use <b>Ask a question</b> and IT will turn memory on for you.</p>
+      <details>
+        <summary>Optional: give Claude more about your work</summary>
+        <p>ChatGPT's memory often misses how you work. Send this in ChatGPT too, clean up the answer the same way, and import it the same way.</p>
+        <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>Based on our past conversations, write a briefing about my work at Richards Supply: my job and branch, the customers, vendors and products I deal with most, the tasks I use you for, formats I like, terms and abbreviations I use, and how I like answers written. Use short bullet points. Leave out anything about my personal life, and any passwords, account numbers or Social Security numbers.</pre></div>
+      </details>
+    </section>
+
+    <!-- ===== Custom instructions ===== -->
+    <section class="scr" data-id="q-instructions">
+      <span class="kind">Question</span>
+      <h3>Did you give ChatGPT custom instructions?</h3>
+      <p class="how">In ChatGPT, click your name, then <span class="ui">Personalization</span>. Is there anything typed in the <b>Custom instructions</b> boxes?</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-instructions"><b>Yes</b><span>Copy them over</span></button>
+        <button class="choice" type="button" data-go="q-gpts"><b>No</b><span>Skip this</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-instructions" data-next="q-gpts" data-title="Moved your custom instructions">
+      <span class="kind">Step</span>
+      <h3>Copy your custom instructions</h3>
+      <ol>
+        <li>In ChatGPT, copy what's in the <b>Custom instructions</b> boxes.</li>
+        <li>In Claude, go to <span class="ui">Settings → Profile</span>.</li>
+        <li>Paste it into <b>What personal preferences should Claude consider in responses?</b> and save.</li>
+      </ol>
+      <p class="how">Leave out anything personal, and anything you already brought over in the last step.</p>
+    </section>
+
+    <!-- ===== Custom GPTs ===== -->
+    <section class="scr" data-id="q-gpts">
+      <span class="kind">Question</span>
+      <h3>Do you use any custom GPTs?</h3>
+      <p class="how">In ChatGPT, look in the left sidebar under <span class="ui">GPTs</span>. Ones you made are under <span class="ui">My GPTs</span>.</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-gpts"><b>Yes, I built my own</b><span>Rebuild them in Claude</span></button>
+        <button class="choice" type="button" data-go="s-gpts-store"><b>I only use GPTs other people made</b><span>Quick note</span></button>
+        <button class="choice" type="button" data-go="q-projects"><b>No</b><span>Skip this</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-gpts" data-next="q-projects" data-title="Rebuilt your custom GPTs as Claude projects">
+      <span class="kind">Step</span>
+      <h3>Rebuild your GPTs as Claude projects</h3>
+      <p>A Claude <b>project</b> does the same job as a custom GPT: saved instructions plus files. Only rebuild the ones you still use. For each one:</p>
+      <ol>
+        <li>In ChatGPT, go to <span class="ui">My GPTs</span>, click the pencil to edit it, and open the <span class="ui">Configure</span> tab.</li>
+        <li>Copy the <b>Instructions</b>. Download any <b>Knowledge</b> files (or find the originals on your computer or OneDrive).</li>
+        <li>In Claude, click <span class="ui">Projects → New project</span> and give it the same name.</li>
+        <li>Paste the instructions into the project's <span class="ui">Instructions</span> and add the files.</li>
+        <li>Start a chat in the project and try a task you'd normally use the GPT for.</li>
+      </ol>
+      <p class="how">If the GPT connected to another app or website (Actions), that part doesn't move. Use <b>Ask a question</b> and IT will help.</p>
+    </section>
+
+    <section class="scr" data-id="s-gpts-store" data-next="q-projects" data-title="Checked the GPTs you used">
+      <span class="kind">Step</span>
+      <h3>GPTs other people made</h3>
+      <p>These can't be moved, and you usually don't need them. Start a chat in Claude and ask for the same thing you used the GPT for. Claude can do most of it directly.</p>
+      <p class="how">If a GPT did something Claude can't, use <b>Ask a question</b> and tell IT what you used it for.</p>
+    </section>
+
+    <!-- ===== ChatGPT projects ===== -->
+    <section class="scr" data-id="q-projects">
+      <span class="kind">Question</span>
+      <h3>Do you use Projects in ChatGPT?</h3>
+      <p class="how">Look in ChatGPT's left sidebar under <span class="ui">Projects</span>: folders that group chats and files together.</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-projects"><b>Yes</b><span>Rebuild them in Claude</span></button>
+        <button class="choice" type="button" data-go="q-chats"><b>No</b><span>Skip this</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-projects" data-next="q-chats" data-title="Rebuilt your ChatGPT projects">
+      <span class="kind">Step</span>
+      <h3>Rebuild your projects</h3>
+      <p>For each project you still use:</p>
+      <ol>
+        <li>In ChatGPT, open the project and start a new chat in it. Send this:</li>
+      </ol>
+      <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>I'm rebuilding this project in Claude. Write a project brief I can paste in as its instructions: what this project is for, the background needed to help me, how I want answers written, and any decisions or rules we've settled on. Then list every file in this project by name. Put the brief in one code block.</pre></div>
+      <ol start="2">
+        <li>Download the project's files (or find the originals).</li>
+        <li>In Claude, click <span class="ui">Projects → New project</span> with the same name. Paste the brief into <span class="ui">Instructions</span> and add the files.</li>
+      </ol>
+    </section>
+
+    <!-- ===== Work in progress ===== -->
+    <section class="scr" data-id="q-chats">
+      <span class="kind">Question</span>
+      <h3>Do you have ChatGPT chats with work you're still in the middle of?</h3>
+      <p class="how">For example a quote, a letter, a spreadsheet formula or a process you're still building. Your old chats won't show up in Claude.</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-chats"><b>Yes</b><span>Pick up where you left off</span></button>
+        <button class="choice" type="button" data-go="q-apps"><b>No</b><span>Skip this</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-chats" data-next="q-apps" data-title="Carried over your work in progress">
+      <span class="kind">Step</span>
+      <h3>Pick up where you left off</h3>
+      <p>Do this for each chat you still need (most people have fewer than 10):</p>
+      <ol>
+        <li>Open the chat in ChatGPT and send this:</li>
+      </ol>
+      <div class="prompt"><button type="button" class="btn btn-sm copy">Copy prompt</button><pre>Summarize this whole conversation as a handoff for another assistant: the goal, key background, decisions we made, the final version of any drafts, formulas or code, open questions, and next steps. Be complete but short.</pre></div>
+      <ol start="2">
+        <li>Read it and delete anything personal or sensitive.</li>
+        <li>In Claude, start a new chat (inside the right project, if there is one). Paste it in and add: <i>"Here's where we left off. Let's keep going."</i></li>
+      </ol>
+    </section>
+
+    <!-- ===== Connected apps ===== -->
+    <section class="scr" data-id="q-apps">
+      <span class="kind">Question</span>
+      <h3>Did you connect ChatGPT to other apps, or set up scheduled tasks?</h3>
+      <p class="how">For example Outlook, Gmail, Google Drive or SharePoint, or a task ChatGPT ran for you on a schedule.</p>
+      <div class="answers">
+        <button class="choice" type="button" data-go="s-apps"><b>Yes</b><span>Set them up the right way</span></button>
+        <button class="choice" type="button" data-go="s-check"><b>No</b><span>Skip this</span></button>
+      </div>
+    </section>
+
+    <section class="scr" data-id="s-apps" data-next="s-check" data-title="Sorted out your connected apps">
+      <span class="kind">Step</span>
+      <h3>Connect apps the approved way</h3>
+      <ul>
+        <li>Connections don't move. In Claude, go to <span class="ui">Settings → Connectors</span> and connect only the apps IT has approved, like Microsoft 365 and Proton CRM.</li>
+        <li>Don't connect personal Gmail or Google Drive to your work account.</li>
+        <li>For scheduled tasks or anything else, use <b>Ask a question</b> and tell IT what it did. We'll set up the approved version.</li>
+      </ul>
+    </section>
+
+    <!-- ===== Everyone ===== -->
+    <section class="scr" data-id="s-check" data-next="s-wrap" data-title="Checked that it worked">
+      <span class="kind">Step</span>
+      <h3>Check that it worked</h3>
+      <ol>
+        <li>In Claude, start a new chat and ask: <i>"What do you know about me and my work?"</i></li>
+        <li>If something's wrong or missing, just tell Claude in the chat.</li>
+        <li>Try one real task you'd normally do in ChatGPT.</li>
+      </ol>
+      <p class="how">Imported details can take a little while to show up.</p>
+    </section>
+
+    <section class="scr" data-id="s-wrap" data-next="done" data-title="Wrapped up your ChatGPT account">
+      <span class="kind">Last step</span>
+      <h3>Wrap up ChatGPT</h3>
+      <ol>
+        <li><b>Disclose it.</b> List your personal ChatGPT account on the <a data-disclose="form" href="mailto:mattk@richardssupply.com?subject=AI%20tool%20use%20disclosure">disclosure form</a> so IT knows it's handled. Nothing you disclose from before the policy took effect leads to discipline.</li>
+        <li><b>Want a copy of your old chats?</b> In ChatGPT, go to <span class="ui">Settings → Data controls → Export data</span>. It's emailed to you and can take a few days. Save it in your work OneDrive.</li>
+        <li><b>Clean up.</b> Once you're happy with Claude, delete chats in ChatGPT that have Richards Supply information (customers, pricing, orders, employees). Remove work memories under <span class="ui">Settings → Personalization → Memory</span>.</li>
+        <li><b>Subscription.</b> If you paid for ChatGPT Plus for work, cancel it or keep it for personal use on your own card.</li>
+        <li><b>From now on</b>, use Claude with your work email for all company work.</li>
+      </ol>
+    </section>
+
+    <section class="scr" data-id="done">
+      <span class="kind">Done</span>
+      <h3>You're all set</h3>
+      <p>Here's what you did:</p>
+      <ul class="done-list" id="done-list"></ul>
+      <p class="how">Questions? Use <b>Ask a question</b> at the top of the page.</p>
+      <div class="btn-row"><a class="btn btn-red" href="claude/">Back to Claude trainings</a></div>
+    </section>
+
+    <div class="flow-nav">
+      <button type="button" class="btn" id="flow-back">← Back</button>
+      <button type="button" class="btn btn-red" id="flow-next">Next →</button>
+    </div>
+  </div>
+
+</main>
+<script src="assets/config.js?v=14"></script>
+<script src="assets/render.js?v=14"></script>
+<script src="assets/app.js?v=14"></script>
+<script>
+(function () {
+  var flow = document.getElementById("flow");
+  var screens = Array.prototype.slice.call(flow.querySelectorAll(".scr"));
+  var byId = {}; screens.forEach(function (s) { byId[s.getAttribute("data-id")] = s; });
+  var order = screens.map(function (s) { return s.getAttribute("data-id"); });
+  var trail = [];            // screens visited, for Back and the summary
+  var back = document.getElementById("flow-back"), next = document.getElementById("flow-next");
+
+  function show(id, scroll) {
+    var s = byId[id]; if (!s) return;
+    screens.forEach(function (x) { x.classList.toggle("on", x === s); });
+    var isQ = id.indexOf("q-") === 0, isDone = id === "done";
+    var qNum = trail.filter(function (t) { return t.indexOf("q-") === 0; }).length;
+    document.getElementById("flow-label").textContent = isDone ? "Finished" : isQ ? "Question " + qNum : "Step";
+    document.getElementById("flow-hint").textContent = isQ ? "Your answer decides the next step" : "";
+    document.getElementById("flow-bar").style.width = (isDone ? 100 : Math.round(order.indexOf(id) / (order.length - 1) * 100)) + "%";
+    back.disabled = trail.length < 2;
+    next.style.display = isQ || isDone ? "none" : "";
+    next.textContent = id === "s-wrap" ? "Finish ✓" : "Next →";
+    if (isDone) {
+      document.getElementById("done-list").innerHTML = trail
+        .map(function (t) { return byId[t].getAttribute("data-title"); })
+        .filter(Boolean).map(function (t) { return "<li>" + t + "</li>"; }).join("");
+    }
+    if (history.replaceState) history.replaceState(null, "", location.pathname + (id === order[0] ? "" : "?s=" + id));
+    if (scroll) flow.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function go(id) { trail.push(id); show(id, true); }
+
+  flow.querySelectorAll("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () { go(b.getAttribute("data-go")); });
+  });
+  next.addEventListener("click", function () { go(byId[trail[trail.length - 1]].getAttribute("data-next")); });
+  back.addEventListener("click", function () { if (trail.length > 1) { trail.pop(); show(trail[trail.length - 1], true); } });
+
+  var start = new URLSearchParams(location.search).get("s");
+  trail.push(byId[start] ? start : order[0]);
+  show(trail[0], false);
+
+  flow.querySelectorAll(".prompt .copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.parentNode.querySelector("pre").textContent;
+      var done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy prompt"; }, 2000); };
+      function fallback() { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    });
+  });
+})();
+</script>
+</body>
+</html>
